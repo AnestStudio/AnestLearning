@@ -1247,6 +1247,12 @@
       cursor: default;
     }
 
+    .gh-bank-option.is-used {
+      color: var(--ink-3);
+      background: var(--raised);
+      background: color-mix(in srgb, var(--raised) 84%, var(--ink-3));
+    }
+
     .gh-drag-grip {
       flex: none;
       width: 10px;
@@ -1697,7 +1703,7 @@
       align-items: center;
       gap: 6px 10px;
       min-width: 0;
-      max-width: 100%;
+      width: 100%;
       padding: 10px 10px 10px 12px;
       border: 1px solid var(--ok);
       border-radius: 12px;
@@ -1719,8 +1725,9 @@
 
     .stamp.txt .v {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex: 0 0 100%;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 6px;
       font-size: 12px;
       font-weight: 650;
@@ -3997,9 +4004,17 @@
           ? `<li><div class="gh-slot-label">${slotNumber(slot)}<span>${tx(blank.label)}</span></div>${renderSlot(blank, slot)}</li>`
           : `<li>${slotNumber(slot)}${renderSlot(blank, slot)}</li>`).join("")}
   </ol>`;
-      const bank = q.dragAnswer.map((option, index) => `<li>
-    <button type="button" class="gh-bank-option" data-gh-option="${index}" draggable="${!done}" aria-pressed="false" ${done ? "disabled" : ""}>${ICON.grip}<span class="gh-bank-text">${option}</span></button>
-  </li>`).join("");
+      // Matching questions may explicitly allow the same choice in more than one slot.
+      const canReuse = /\bonce, more than once\b/i.test(q.stem.en);
+      const used = new Set(done || canReuse ? [] :
+        q.blanks.map((blank, slot) => blank.opts[answers?.[slot]]?.en));
+      const bank = q.dragAnswer.map((option, index) => {
+        const placed = used.has(option);
+        const disabled = done || placed;
+        return `<li>
+    <button type="button" class="gh-bank-option${placed ? " is-used" : ""}" data-gh-option="${index}" draggable="${!disabled}" aria-pressed="false" ${disabled ? "disabled" : ""}>${ICON.grip}<span class="gh-bank-text">${option}</span></button>
+  </li>`;
+      }).join("");
       return `<div class="gh-code-frame gh-drag-board${q.code ? "" : " gh-drag-sequence"}" data-gh-drag-id="${q.id}" data-gh-action="${action || ""}">
     <ul class="gh-drag-bank" aria-label="${t("dragOptions")}">${bank}</ul>${slots}
   </div>`;
@@ -4013,7 +4028,7 @@
     }
 
     function selectedDragOption(board) {
-      return board.querySelector('[data-gh-option][aria-pressed="true"]');
+      return board.querySelector('[data-gh-option][aria-pressed="true"]:not(:disabled)');
     }
 
     function putDragAnswer(board, slot, choice) {
@@ -4049,7 +4064,7 @@
       } else if (button.dataset.ghSlot !== undefined) {
         const slot = +button.dataset.ghSlot, option = selectedDragOption(board);
         if (option) putDragAnswer(board, slot, +option.dataset.ghOption);
-        else board.querySelector('[data-gh-option]')?.focus();
+        else board.querySelector('[data-gh-option]:not(:disabled)')?.focus();
       }
       return true;
     }
