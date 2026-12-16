@@ -77,6 +77,7 @@
       font-family: var(--sans);
       -webkit-text-size-adjust: 100%;
     }
+
     :root[data-theme="light"] {
       color-scheme: light;
       --canvas: #f1f3fb;
@@ -119,7 +120,12 @@
       --dest-link-hover: #35288e;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -130,12 +136,38 @@
       background: var(--canvas);
       -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; color: inherit; cursor: pointer; }
-    h1, h2, p { margin: 0; }
-    a, button { touch-action: manipulation; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    [hidden] { display: none !important; }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    a,
+    button {
+      touch-action: manipulation;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -155,6 +187,7 @@
       align-items: center;
       gap: 8px;
     }
+
     .control {
       width: var(--control-size);
       height: var(--control-size);
@@ -169,9 +202,23 @@
       font-weight: 650;
       line-height: 1;
     }
-    .control svg { display: block; }
-    .control:hover { color: var(--ink); border-color: var(--rule-2); background: var(--hover); }
-    .motion-symbol { width: 10px; height: 13px; border-inline: 3px solid currentColor; }
+
+    .control svg {
+      display: block;
+    }
+
+    .control:hover {
+      color: var(--ink);
+      border-color: var(--rule-2);
+      background: var(--hover);
+    }
+
+    .motion-symbol {
+      width: 10px;
+      height: 13px;
+      border-inline: 3px solid currentColor;
+    }
+
     .control[data-paused="true"] .motion-symbol {
       width: 0;
       height: 0;
@@ -189,6 +236,7 @@
       padding: calc(var(--controls-top) + var(--control-size) + 8px) var(--plot-inset) max(12px, env(safe-area-inset-bottom));
       isolation: isolate;
     }
+
     .plot::before {
       content: "";
       position: absolute;
@@ -202,6 +250,7 @@
         radial-gradient(circle, var(--plot-dot) 1px, transparent 1.5px) center / 16px 16px;
       mask-image: radial-gradient(ellipse at 50% 50%, black 18%, transparent 76%);
     }
+
     .field-canvas {
       position: absolute;
       inset: 0;
@@ -234,36 +283,45 @@
       translate: -50% calc(-.5 * var(--satellite-marker-size));
       transform-origin: 50% calc(.5 * var(--satellite-marker-size));
     }
-    .exam-satellite:is(:focus-visible, [aria-expanded="true"]) { z-index: 23; }
+
+    .exam-satellite:is(:focus-visible, [aria-expanded="true"]) {
+      z-index: 23;
+    }
+
     .exam-satellite[data-star="blue"] {
       --exam-rgb: 148 226 255;
       --exam-bloom: 68 168 255;
       --exam-tint: #dff5ff;
       --exam-day: var(--star-blue);
     }
+
     .exam-satellite[data-star="violet"] {
       --exam-rgb: 244 132 255;
       --exam-bloom: 174 86 255;
       --exam-tint: #f6e6ff;
       --exam-day: var(--star-violet);
     }
+
     .exam-satellite[data-star="gold"] {
       --exam-rgb: 255 222 118;
       --exam-bloom: 255 162 54;
       --exam-tint: #fff3cc;
       --exam-day: var(--star-gold);
     }
+
     .exam-satellite[data-star="amber"] {
       --exam-rgb: 255 168 98;
       --exam-bloom: 255 102 58;
       --exam-tint: #ffe6d1;
       --exam-day: 177 86 41;
     }
+
     :root[data-theme="light"] .exam-satellite {
       --satellite-tint: rgb(var(--exam-day) / .9);
       --satellite-light: rgb(var(--exam-day) / .48);
       --satellite-bloom: rgb(var(--exam-day) / .21);
     }
+
     .exam-satellite::before {
       content: "";
       position: absolute;
@@ -280,12 +338,14 @@
       background: radial-gradient(circle, var(--satellite-light), var(--satellite-bloom) 36%, transparent 70%);
       transition: opacity 240ms ease, scale 260ms ease;
     }
+
     .satellite-marker {
       position: relative;
       width: var(--satellite-marker-size);
       height: var(--satellite-marker-size);
       pointer-events: auto;
     }
+
     .satellite-reticle {
       display: block;
       position: absolute;
@@ -301,17 +361,32 @@
       animation: satellite-spin 22.5s linear infinite paused;
       transition: opacity 240ms ease, scale 240ms ease;
     }
+
     .plot[data-motion-running="true"] .satellite-reticle,
     .plot[data-motion-running="true"] .exam-satellite[aria-expanded="true"]::before {
       animation-play-state: running;
     }
+
     @keyframes satellite-spin {
-      to { transform: rotate(-1turn); }
+      to {
+        transform: rotate(-1turn);
+      }
     }
+
     @keyframes satellite-pulse {
-      0%, 100% { scale: 1.46; opacity: calc(.78 * var(--satellite-halo-opacity, 1)); }
-      50% { scale: 1.76; opacity: var(--satellite-halo-opacity, 1); }
+
+      0%,
+      100% {
+        scale: 1.46;
+        opacity: calc(.78 * var(--satellite-halo-opacity, 1));
+      }
+
+      50% {
+        scale: 1.76;
+        opacity: var(--satellite-halo-opacity, 1);
+      }
     }
+
     .satellite-marker::before,
     .satellite-marker::after {
       content: "";
@@ -321,18 +396,21 @@
       border-radius: 50%;
       transition: width 220ms ease, height 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
     }
+
     .satellite-marker::before {
       width: 22px;
       height: 22px;
       border: 1.5px solid var(--satellite-tint);
       box-shadow: 0 0 12px var(--satellite-light), inset 0 0 8px var(--satellite-bloom);
     }
+
     .satellite-marker::after {
       width: 10px;
       height: 10px;
       background: #fff;
       box-shadow: 0 0 8px 2px #fff, 0 0 20px 6px var(--satellite-light), 0 0 36px 12px var(--satellite-bloom);
     }
+
     .satellite-label {
       padding: 4px 10px;
       border: 1px solid var(--satellite-border);
@@ -347,45 +425,57 @@
       box-shadow: var(--satellite-shadow);
       transition: border-color 180ms ease, transform 180ms ease;
     }
+
     .exam-satellite:is(:hover, :focus-visible)::before {
       opacity: calc(.94 * var(--satellite-halo-opacity, 1));
       scale: 1.22;
     }
-    .exam-satellite:is(:hover, :focus-visible) .satellite-reticle { opacity: .92; }
+
+    .exam-satellite:is(:hover, :focus-visible) .satellite-reticle {
+      opacity: .92;
+    }
+
     .exam-satellite:is(:hover, :focus-visible) .satellite-marker::before {
       width: 26px;
       height: 26px;
       border-color: #fff;
     }
+
     .exam-satellite:is(:hover, :focus-visible) .satellite-marker::after {
       width: 12px;
       height: 12px;
     }
+
     .exam-satellite[aria-expanded="true"]::before {
       opacity: var(--satellite-halo-opacity, 1);
       scale: 1.52;
       animation: satellite-pulse 3s ease-in-out infinite paused;
     }
+
     .exam-satellite[aria-expanded="true"] .satellite-reticle {
       opacity: 1;
       scale: 1.04;
       filter: drop-shadow(0 0 9px var(--satellite-light));
     }
+
     .exam-satellite[aria-expanded="true"] .satellite-marker::before {
       width: 28px;
       height: 28px;
       border: 2px solid #fff;
       box-shadow: 0 0 18px var(--satellite-light), 0 0 32px var(--satellite-bloom), inset 0 0 12px var(--satellite-bloom);
     }
+
     .exam-satellite[aria-expanded="true"] .satellite-marker::after {
       width: 13px;
       height: 13px;
       box-shadow: 0 0 12px 4px #fff, 0 0 28px 10px var(--satellite-light), 0 0 48px 18px var(--satellite-bloom);
     }
+
     .exam-satellite:hover .satellite-label {
       border-color: var(--accent);
       transform: translateY(1px);
     }
+
     .exam-satellite[aria-expanded="true"] .satellite-label {
       border-color: var(--accent);
       background: var(--satellite-active);
@@ -402,6 +492,7 @@
       background: var(--planet-ink);
       box-shadow: 0 0 8px var(--planet-ink);
     }
+
     .destination-card {
       --card-width: clamp(336px, 26.5vw, 396px);
       --portrait-size: 115px;
@@ -426,6 +517,7 @@
       color: var(--ink);
       animation: destination-reveal 240ms ease-out both;
     }
+
     .destination-card::before {
       content: "";
       position: absolute;
@@ -437,7 +529,16 @@
       mask-composite: exclude;
       pointer-events: none;
     }
-    @keyframes destination-reveal { from { opacity: 0; } to { opacity: 1; } }
+
+    @keyframes destination-reveal {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
 
     .planet-frame {
       --portrait-glow: rgb(var(--portrait-glow-rgb) / var(--portrait-glow-alpha, .62));
@@ -450,6 +551,7 @@
       background: var(--portrait-fill);
       box-shadow: 0 0 26px -6px var(--portrait-glow), inset 0 0 18px var(--portrait-shadow);
     }
+
     .planet-frame::after {
       content: "";
       position: absolute;
@@ -460,12 +562,14 @@
         radial-gradient(circle at 26% 24%, rgb(255 255 255 / .24), transparent 44%),
         radial-gradient(circle at 76% 78%, var(--portrait-terminator), transparent 60%);
     }
+
     .planet-portrait {
       display: block;
       width: 100%;
       height: 100%;
       animation: portrait-spin 31.3s linear infinite paused;
     }
+
     .planet-orbit-glint {
       position: absolute;
       inset: -6px;
@@ -473,6 +577,7 @@
       pointer-events: none;
       animation: portrait-spin 9.5s linear infinite paused;
     }
+
     .planet-orbit-glint::before {
       content: "";
       position: absolute;
@@ -485,10 +590,16 @@
       background: #fff;
       box-shadow: 0 0 8px 2px var(--portrait-glow);
     }
+
     .plot[data-motion-running="true"] :is(.planet-portrait, .planet-orbit-glint) {
       animation-play-state: running;
     }
-    @keyframes portrait-spin { to { transform: rotate(1turn); } }
+
+    @keyframes portrait-spin {
+      to {
+        transform: rotate(1turn);
+      }
+    }
 
     .dest-body {
       min-width: 0;
@@ -496,6 +607,7 @@
       flex-direction: column;
       gap: 6px;
     }
+
     .dest-title {
       padding-inline-end: 24px;
       font-family: var(--display);
@@ -504,7 +616,13 @@
       line-height: 1.15;
       letter-spacing: -.015em;
     }
-    .dest-name { color: var(--ink-2); font-size: 12px; line-height: 1.4; }
+
+    .dest-name {
+      color: var(--ink-2);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
     .dest-meta {
       display: flex;
       align-items: center;
@@ -515,6 +633,7 @@
       letter-spacing: .06em;
       text-transform: uppercase;
     }
+
     .dest-meta .dot-sep {
       flex: none;
       width: 3px;
@@ -523,6 +642,7 @@
       background: currentColor;
       opacity: .65;
     }
+
     .dest-cta {
       margin-top: 4px;
       align-self: flex-start;
@@ -536,9 +656,21 @@
       letter-spacing: .01em;
       transition: color 160ms ease, text-shadow 180ms ease;
     }
-    .dest-cta:hover { color: var(--dest-link-hover); text-shadow: 0 0 14px rgb(196 152 255 / .72); }
-    .dest-cta svg { flex: none; transition: transform 160ms ease; }
-    .dest-cta:hover svg { transform: translateX(3px); }
+
+    .dest-cta:hover {
+      color: var(--dest-link-hover);
+      text-shadow: 0 0 14px rgb(196 152 255 / .72);
+    }
+
+    .dest-cta svg {
+      flex: none;
+      transition: transform 160ms ease;
+    }
+
+    .dest-cta:hover svg {
+      transform: translateX(3px);
+    }
+
     .dest-close {
       position: absolute;
       top: 6px;
@@ -554,37 +686,117 @@
       background: transparent;
       transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
     }
-    .dest-close:hover { color: var(--ink); background: rgb(164 134 255 / .16); border-color: var(--portrait-border); }
+
+    .dest-close:hover {
+      color: var(--ink);
+      background: rgb(164 134 255 / .16);
+      border-color: var(--portrait-border);
+    }
 
     @media (max-width: 1080px) {
-      .destination-card { --card-width: clamp(290px, 32vw, 340px); --portrait-size: 86px; gap: 13px; padding: 15px 16px; }
-      .dest-title { font-size: 19px; }
+      .destination-card {
+        --card-width: clamp(290px, 32vw, 340px);
+        --portrait-size: 86px;
+        gap: 13px;
+        padding: 15px 16px;
+      }
+
+      .dest-title {
+        font-size: 19px;
+      }
     }
+
     @media (max-width: 640px) {
-      .destination-card { --card-width: 340px; --portrait-size: 78px; gap: 12px; }
+      .destination-card {
+        --card-width: 340px;
+        --portrait-size: 78px;
+        gap: 12px;
+      }
     }
+
     @media (max-width: 420px) {
-      .dest-meta { gap: 5px; font-size: 10px; letter-spacing: .035em; }
+      .dest-meta {
+        gap: 5px;
+        font-size: 10px;
+        letter-spacing: .035em;
+      }
     }
+
     @media (pointer: coarse) {
-      .dest-cta { min-height: 26px; }
+      .dest-cta {
+        min-height: 26px;
+      }
     }
+
     @media (prefers-reduced-motion: reduce) {
-      .exam-satellite::before, .satellite-reticle, .satellite-marker::before,
-      .satellite-marker::after, .satellite-label, .dest-cta, .dest-cta svg, .dest-close { transition: none; }
-      .destination-card, .planet-portrait, .planet-orbit-glint { animation: none; }
-      .dest-cta:hover svg { transform: none; }
+
+      .exam-satellite::before,
+      .satellite-reticle,
+      .satellite-marker::before,
+      .satellite-marker::after,
+      .satellite-label,
+      .dest-cta,
+      .dest-cta svg,
+      .dest-close {
+        transition: none;
+      }
+
+      .destination-card,
+      .planet-portrait,
+      .planet-orbit-glint {
+        animation: none;
+      }
+
+      .dest-cta:hover svg {
+        transform: none;
+      }
     }
+
     @media (forced-colors: active) {
-      .plot::before, .field-canvas, .destination-leader, .planet-frame,
-      .destination-card::before, .exam-satellite::before { display: none; }
-      .satellite-reticle { color: ButtonText; filter: none; }
-      .satellite-marker::before { border-color: ButtonText; box-shadow: none; }
-      .satellite-marker::after { background: ButtonText; box-shadow: none; }
-      .destination-card { grid-template-columns: 1fr; border: 1px solid ButtonText; }
-      .dest-cta { color: LinkText; }
-      .control, .satellite-label, .destination-card, .dest-cta { border-color: ButtonText; }
-      .exam-satellite[aria-expanded="true"] .satellite-label { outline: 2px solid Highlight; }
+
+      .plot::before,
+      .field-canvas,
+      .destination-leader,
+      .planet-frame,
+      .destination-card::before,
+      .exam-satellite::before {
+        display: none;
+      }
+
+      .satellite-reticle {
+        color: ButtonText;
+        filter: none;
+      }
+
+      .satellite-marker::before {
+        border-color: ButtonText;
+        box-shadow: none;
+      }
+
+      .satellite-marker::after {
+        background: ButtonText;
+        box-shadow: none;
+      }
+
+      .destination-card {
+        grid-template-columns: 1fr;
+        border: 1px solid ButtonText;
+      }
+
+      .dest-cta {
+        color: LinkText;
+      }
+
+      .control,
+      .satellite-label,
+      .destination-card,
+      .dest-cta {
+        border-color: ButtonText;
+      }
+
+      .exam-satellite[aria-expanded="true"] .satellite-label {
+        outline: 2px solid Highlight;
+      }
     }
   </style>
 </head>
@@ -595,7 +807,10 @@
       <span class="motion-symbol" aria-hidden="true"></span>
     </button>
     <button class="control" type="button" id="themeSwitch" hidden aria-label="Switch to light theme">
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor" />
+      </svg>
     </button>
   </div>
 
@@ -619,25 +834,39 @@
         </p>
         <a class="dest-cta" id="destLink" aria-labelledby="destLink destCode">
           <span>Start Practice</span>
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 8h9M8.5 4l4 4-4 4" />
+          </svg>
         </a>
       </div>
       <button class="dest-close" id="destClose" type="button" aria-label="Close exam details" title="Close">
-        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg>
       </button>
     </section>
   </main>
 
   <script>
     const EXAMS = [
-      { id: "CCDV-P", vendor: "Anthropic", name: "Claude Certified Developer", questions: 142,
-        level: "Professional", shape: "sphere", star: "blue", portraitGlow: "120 206 255" },
-      { id: "CCAR-F", vendor: "Anthropic", name: "Claude Certified Architect", questions: 338,
-        level: "Foundations", shape: "cube", star: "violet", portraitGlow: "198 138 255" },
-      { id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems", questions: 98,
-        level: "Intermediate", shape: "octahedron", star: "gold", portraitGlow: "100 198 255" },
-      { id: "AB-620", vendor: "Microsoft", name: "Designing and Building Integrated AI Agent Solutions in Copilot Studio",
-        questions: 111, level: "Associate", shape: "ringed", star: "amber", portraitGlow: "232 132 248" }
+      {
+        id: "CCDV-P", vendor: "Anthropic", name: "Claude Certified Developer", questions: 142,
+        level: "Professional", shape: "sphere", star: "blue", portraitGlow: "120 206 255"
+      },
+      {
+        id: "CCAR-F", vendor: "Anthropic", name: "Claude Certified Architect", questions: 338,
+        level: "Foundations", shape: "cube", star: "violet", portraitGlow: "198 138 255"
+      },
+      {
+        id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems", questions: 98,
+        level: "Intermediate", shape: "octahedron", star: "gold", portraitGlow: "100 198 255"
+      },
+      {
+        id: "AB-620", vendor: "Microsoft", name: "Designing and Building Integrated AI Agent Solutions in Copilot Studio",
+        questions: 111, level: "Associate", shape: "ringed", star: "amber", portraitGlow: "232 132 248"
+      }
     ];
 
     const tau = 2 * Math.PI;
@@ -817,13 +1046,13 @@
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
       const horizontalStretch = 1.0506;
       const meshScale = .7695;
-      const smallGuide = { rx: 1.60, ry: .89, tilt: -.29 };
+      const smallGuide = { rx: 1.60, ry: .68, tilt: -.29 };
       const tracerTrack = { rx: 2.17, ry: .59, tilt: .32 };
       const tracerGlowRadius = 6;
       const tracerExtentX = Math.hypot(tracerTrack.rx * Math.cos(tracerTrack.tilt), tracerTrack.ry * Math.sin(tracerTrack.tilt));
       const examDepthRange = .11;
       const examOrbits = {
-        Anthropic: { rx: 1.36, ry: .72, tilt: -.08, speed: .092, phase: -.78 },
+        Anthropic: { rx: 1.496, ry: .506, tilt: Math.atan(.05 * horizontalStretch), speed: .092, phase: -.78 },
         Microsoft: { rx: 1.94, ry: 1.02, tilt: -.17, speed: .057, phase: .79 }
       };
       const examTracks = Object.values(examOrbits);
@@ -1254,7 +1483,7 @@
           canvas.width = Math.round(width * pixelRatio);
           canvas.height = Math.round(height * pixelRatio);
           // Leave room for the tracer glow when the wider ellipse approaches the viewport edge.
-          const tracerFit = Math.min(1, Math.max(1, cx - tracerGlowRadius) / (tracerExtentX * scale * horizontalStretch));
+          const tracerFit = .97 * Math.min(1, Math.max(1, cx - tracerGlowRadius) / (tracerExtentX * scale * horizontalStretch));
           fittedTracerTrack = { ...tracerTrack, rx: tracerTrack.rx * tracerFit, ry: tracerTrack.ry * tracerFit };
           const examPaths = new Path2D();
           for (const orbit of examTracks) examPaths.addPath(orbitPath(orbit, false, examOrbitScale));
