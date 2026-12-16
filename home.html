@@ -1224,6 +1224,37 @@
         rgb: pickStarRgb()
       }));
 
+      // Scattered rhythmic breathing 8-point flare stars in the 4 open corners (random cosmic color each load)
+      const spectralKeys = Object.keys(SPECTRAL);
+      const cornerCoords = [
+        // Top-left corner
+        { u: 0.065, v: 0.13, size: 0.96 },
+        { u: 0.165, v: 0.08, size: 0.47 },
+        { u: 0.115, v: 0.28, size: 0.84 },
+        // Top-right corner (clear of top-right controls)
+        { u: 0.785, v: 0.10, size: 0.88 },
+        { u: 0.885, v: 0.21, size: 0.49 },
+        { u: 0.935, v: 0.34, size: 0.92 },
+        // Bottom-left corner
+        { u: 0.055, v: 0.71, size: 0.82 },
+        { u: 0.145, v: 0.84, size: 1.00 },
+        { u: 0.235, v: 0.91, size: 0.46 },
+        { u: 0.085, v: 0.92, size: 0.51 },
+        // Bottom-right corner
+        { u: 0.935, v: 0.73, size: 0.94 },
+        { u: 0.845, v: 0.86, size: 0.86 },
+        { u: 0.755, v: 0.91, size: 0.47 },
+        { u: 0.910, v: 0.92, size: 0.51 }
+      ];
+      const cornerFlareStars = cornerCoords.map((pt, i) => ({
+        u: pt.u + (Math.random() - 0.5) * 0.024,
+        v: pt.v + (Math.random() - 0.5) * 0.024,
+        size: pt.size,
+        spectrum: spectralKeys[Math.floor(Math.random() * spectralKeys.length)],
+        phase: (i * 1.13 + Math.random() * 1.6) % (Math.PI * 2),
+        speed: 0.75 + Math.random() * 0.70
+      }));
+
       // Create interactive orbiting luminous star waypoint buttons
       const nodeEntries = new Map();
       EXAMS.forEach(exam => {
@@ -1711,6 +1742,72 @@
           ctx.fill();
         }
 
+        function drawFlareStar(x, y, sz, sp, shimmer, alphaScale = 1) {
+          ctx.save();
+          if (alphaScale < 1) ctx.globalAlpha = alphaScale;
+
+          const haloR = 19 * sz * (0.90 + 0.16 * shimmer);
+          const g = ctx.createRadialGradient(x, y, 0, x, y, haloR);
+          g.addColorStop(0, "rgba(255, 255, 255, 1)");
+          g.addColorStop(0.22, `rgba(${sp.mid}, ${(0.92 * shimmer).toFixed(3)})`);
+          g.addColorStop(0.54, `rgba(${sp.outer}, ${(0.38 * shimmer).toFixed(3)})`);
+          g.addColorStop(1, `rgba(${sp.outer}, 0)`);
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tapered 8-point optical diffraction rays fading softly at the tips
+          const spike = 16.5 * sz * (0.86 + 0.24 * shimmer);
+          const diag = spike * 0.50;
+          const hGrad = ctx.createLinearGradient(x - spike, y, x + spike, y);
+          hGrad.addColorStop(0, `rgba(${sp.spike}, 0)`);
+          hGrad.addColorStop(0.5, `rgba(${sp.spike}, ${(0.88 * shimmer).toFixed(3)})`);
+          hGrad.addColorStop(1, `rgba(${sp.spike}, 0)`);
+          ctx.strokeStyle = hGrad;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(x - spike, y);
+          ctx.lineTo(x + spike, y);
+          ctx.stroke();
+
+          const vGrad = ctx.createLinearGradient(x, y - spike, x, y + spike);
+          vGrad.addColorStop(0, `rgba(${sp.spike}, 0)`);
+          vGrad.addColorStop(0.5, `rgba(${sp.spike}, ${(0.88 * shimmer).toFixed(3)})`);
+          vGrad.addColorStop(1, `rgba(${sp.spike}, 0)`);
+          ctx.strokeStyle = vGrad;
+          ctx.beginPath();
+          ctx.moveTo(x, y - spike);
+          ctx.lineTo(x, y + spike);
+          ctx.stroke();
+
+          ctx.strokeStyle = `rgba(${sp.spike}, ${(0.46 * shimmer).toFixed(3)})`;
+          ctx.lineWidth = 0.72;
+          ctx.beginPath();
+          ctx.moveTo(x - diag, y - diag);
+          ctx.lineTo(x + diag, y + diag);
+          ctx.moveTo(x - diag, y + diag);
+          ctx.lineTo(x + diag, y - diag);
+          ctx.stroke();
+
+          ctx.fillStyle = sp.core;
+          ctx.beginPath();
+          ctx.arc(x, y, 3.1 * sz, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Rhythmically breathing random-colored 8-point flare stars in the 4 open corners
+        for (const cs of cornerFlareStars) {
+          const cxPos = cs.u * width;
+          const cyPos = cs.v * height;
+          const wave = 0.5 + 0.5 * Math.sin(galaxyTime * cs.speed + cs.phase);
+          // Smooth breathing curve: softly dims down to 0.16 and swells smoothly to full radiant bloom
+          const breath = Math.pow(wave, 1.35);
+          const sp = SPECTRAL[cs.spectrum] || SPECTRAL.blueWhite;
+          drawFlareStar(cxPos, cyPos, cs.size * (0.76 + 0.28 * breath), sp, 0.35 + 0.65 * breath, 0.16 + 0.84 * breath);
+        }
+
         // Medium glowing spectral flare stars, 4-point cross stars & orbit beads
         for (const st of canvasDecorStars) {
           const a = st.baseAngle + orbitTime * st.speed;
@@ -1719,55 +1816,7 @@
           const sp = SPECTRAL[st.spectrum] || SPECTRAL.blueWhite;
 
           if (st.kind === "flare") {
-            const sz = st.size || 1;
-            const haloR = 19 * sz * (0.92 + 0.14 * shimmer);
-            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
-            g.addColorStop(0, "rgba(255, 255, 255, 1)");
-            g.addColorStop(0.22, `rgba(${sp.mid}, ${(0.92 * shimmer).toFixed(3)})`);
-            g.addColorStop(0.54, `rgba(${sp.outer}, ${(0.38 * shimmer).toFixed(3)})`);
-            g.addColorStop(1, `rgba(${sp.outer}, 0)`);
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Tapered 8-point optical diffraction rays fading softly at the tips
-            const spike = 16.5 * sz * (0.88 + 0.22 * shimmer);
-            const diag = spike * 0.50;
-            const hGrad = ctx.createLinearGradient(p.x - spike, p.y, p.x + spike, p.y);
-            hGrad.addColorStop(0, `rgba(${sp.spike}, 0)`);
-            hGrad.addColorStop(0.5, `rgba(${sp.spike}, ${(0.88 * shimmer).toFixed(3)})`);
-            hGrad.addColorStop(1, `rgba(${sp.spike}, 0)`);
-            ctx.strokeStyle = hGrad;
-            ctx.lineWidth = 1.25;
-            ctx.beginPath();
-            ctx.moveTo(p.x - spike, p.y);
-            ctx.lineTo(p.x + spike, p.y);
-            ctx.stroke();
-
-            const vGrad = ctx.createLinearGradient(p.x, p.y - spike, p.x, p.y + spike);
-            vGrad.addColorStop(0, `rgba(${sp.spike}, 0)`);
-            vGrad.addColorStop(0.5, `rgba(${sp.spike}, ${(0.88 * shimmer).toFixed(3)})`);
-            vGrad.addColorStop(1, `rgba(${sp.spike}, 0)`);
-            ctx.strokeStyle = vGrad;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y - spike);
-            ctx.lineTo(p.x, p.y + spike);
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(${sp.spike}, ${(0.46 * shimmer).toFixed(3)})`;
-            ctx.lineWidth = 0.72;
-            ctx.beginPath();
-            ctx.moveTo(p.x - diag, p.y - diag);
-            ctx.lineTo(p.x + diag, p.y + diag);
-            ctx.moveTo(p.x - diag, p.y + diag);
-            ctx.lineTo(p.x + diag, p.y - diag);
-            ctx.stroke();
-
-            ctx.fillStyle = sp.core;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 3.1 * sz, 0, Math.PI * 2);
-            ctx.fill();
+            drawFlareStar(p.x, p.y, st.size || 1, sp, shimmer);
           } else if (st.kind === "cross") {
             // Crisp bright 4-point diamond cross star (matching bright white cross star in reference)
             const sz = st.size || 1;

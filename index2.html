@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@700&display=swap">
   <script>
     const themeKey = "examtrainer.theme";
 
@@ -62,11 +62,14 @@
       --star-ice: 224 239 255;
       --card-bg: linear-gradient(155deg, rgb(28 18 62 / .8), rgb(12 8 30 / .9) 50%, rgb(20 12 46 / .8));
       --card-rim: linear-gradient(135deg, rgb(255 255 255 / .58), rgb(196 164 255 / .18) 25%, transparent 50%, rgb(196 164 255 / .24) 75%, rgb(255 255 255 / .68));
-      --card-shadow: 0 20px 52px -18px rgb(4 1 16 / .92), 0 0 34px -8px rgb(146 96 255 / .36);
+      --card-shadow: 0 1px 0 rgb(255 255 255 / .08) inset, 0 20px 52px -18px rgb(4 1 16 / .92), 0 0 34px -8px rgb(146 96 255 / .36);
       --portrait-fill: radial-gradient(circle at 30% 28%, #100c28, #060412 58%, #04030b);
       --portrait-border: rgb(206 188 255 / .32);
+      --portrait-shadow: rgb(0 0 0 / .65);
+      --portrait-terminator: rgb(4 2 14 / .52);
       --dest-link-ink: #cbb8ff;
       --dest-link-hover: #fff;
+      --display: "Plus Jakarta Sans", var(--sans);
       --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --controls-top: max(12px, env(safe-area-inset-top));
@@ -106,9 +109,12 @@
       --star-ice: 110 127 150;
       --card-bg: linear-gradient(155deg, rgb(248 244 255 / .92), rgb(255 255 255 / .94) 55%, rgb(239 235 253 / .88));
       --card-rim: linear-gradient(135deg, rgb(110 85 177 / .47), rgb(154 128 219 / .18) 45%, rgb(110 85 177 / .51));
-      --card-shadow: 0 20px 52px -18px rgb(48 45 108 / .38), 0 0 34px -8px rgb(137 109 223 / .24);
+      --card-shadow: 0 1px 0 var(--sheen) inset, 0 20px 52px -18px rgb(48 45 108 / .38), 0 0 34px -8px rgb(137 109 223 / .24);
       --portrait-fill: radial-gradient(circle at 30% 28%, #f8f4ff, #ded7fa 70%, #d3caef);
       --portrait-border: #cfc3eb;
+      --portrait-glow-alpha: .46;
+      --portrait-shadow: rgb(57 43 110 / .27);
+      --portrait-terminator: rgb(57 43 110 / .17);
       --dest-link-ink: #5540a7;
       --dest-link-hover: #35288e;
     }
@@ -213,7 +219,7 @@
       position: absolute;
       top: 0;
       left: 0;
-      z-index: 2;
+      z-index: var(--satellite-layer, 2);
       display: grid;
       grid-template-rows: var(--satellite-marker-size) auto;
       justify-items: center;
@@ -224,8 +230,11 @@
       border: 0;
       border-radius: 9px;
       background: transparent;
+      pointer-events: none;
       translate: -50% calc(-.5 * var(--satellite-marker-size));
+      transform-origin: 50% calc(.5 * var(--satellite-marker-size));
     }
+    .exam-satellite:is(:focus-visible, [aria-expanded="true"]) { z-index: 23; }
     .exam-satellite[data-star="blue"] {
       --exam-rgb: 148 226 255;
       --exam-bloom: 68 168 255;
@@ -275,7 +284,7 @@
       position: relative;
       width: var(--satellite-marker-size);
       height: var(--satellite-marker-size);
-      pointer-events: none;
+      pointer-events: auto;
     }
     .satellite-reticle {
       display: block;
@@ -334,6 +343,7 @@
       font: 600 12px/1.2 var(--mono);
       letter-spacing: .03em;
       white-space: nowrap;
+      pointer-events: auto;
       box-shadow: var(--satellite-shadow);
       transition: border-color 180ms ease, transform 180ms ease;
     }
@@ -398,7 +408,7 @@
       position: absolute;
       top: 0;
       left: 0;
-      z-index: 3;
+      z-index: 24;
       display: grid;
       grid-template-columns: var(--portrait-size) minmax(0, 1fr);
       gap: 15px;
@@ -407,10 +417,11 @@
       max-height: calc(100% - 24px);
       padding: 16px;
       overflow: auto;
-      border: 1px solid transparent;
+      border: 0;
       border-radius: 20px;
       background: var(--card-bg);
-      box-shadow: var(--card-shadow), 0 1px 0 var(--sheen) inset;
+      box-shadow: var(--card-shadow);
+      -webkit-backdrop-filter: blur(22px) saturate(155%);
       backdrop-filter: blur(22px) saturate(155%);
       color: var(--ink);
       animation: destination-reveal 240ms ease-out both;
@@ -419,7 +430,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      padding: 1px;
+      padding: 1.3px;
       border-radius: inherit;
       background: var(--card-rim);
       mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -429,6 +440,7 @@
     @keyframes destination-reveal { from { opacity: 0; } to { opacity: 1; } }
 
     .planet-frame {
+      --portrait-glow: rgb(var(--portrait-glow-rgb) / var(--portrait-glow-alpha, .62));
       position: relative;
       width: var(--portrait-size);
       height: var(--portrait-size);
@@ -436,14 +448,17 @@
       border: 1px solid var(--portrait-border);
       border-radius: 14px;
       background: var(--portrait-fill);
-      box-shadow: 0 0 26px -6px var(--planet-ink), inset 0 0 18px rgb(6 3 18 / .35);
+      box-shadow: 0 0 26px -6px var(--portrait-glow), inset 0 0 18px var(--portrait-shadow);
     }
     .planet-frame::after {
       content: "";
       position: absolute;
       inset: 0;
+      z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 26% 24%, rgb(255 255 255 / .20), transparent 44%);
+      background:
+        radial-gradient(circle at 26% 24%, rgb(255 255 255 / .24), transparent 44%),
+        radial-gradient(circle at 76% 78%, var(--portrait-terminator), transparent 60%);
     }
     .planet-portrait {
       display: block;
@@ -453,21 +468,22 @@
     }
     .planet-orbit-glint {
       position: absolute;
-      inset: 6px;
+      inset: -6px;
+      z-index: 2;
       pointer-events: none;
       animation: portrait-spin 9.5s linear infinite paused;
     }
     .planet-orbit-glint::before {
       content: "";
       position: absolute;
-      top: 0;
+      top: 10px;
       left: 50%;
       translate: -50% 0;
-      width: 4px;
-      height: 4px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: #fff;
-      box-shadow: 0 0 8px 2px var(--planet-ink);
+      box-shadow: 0 0 8px 2px var(--portrait-glow);
     }
     .plot[data-motion-running="true"] :is(.planet-portrait, .planet-orbit-glint) {
       animation-play-state: running;
@@ -482,6 +498,7 @@
     }
     .dest-title {
       padding-inline-end: 24px;
+      font-family: var(--display);
       font-size: 20px;
       font-weight: 700;
       line-height: 1.15;
@@ -491,16 +508,15 @@
     .dest-meta {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 3px 7px;
+      gap: 7px;
       margin-top: 2px;
       color: var(--accent);
       font: 600 11px/1.2 var(--mono);
       letter-spacing: .06em;
       text-transform: uppercase;
     }
-    .dest-meta span { white-space: nowrap; }
     .dest-meta .dot-sep {
+      flex: none;
       width: 3px;
       height: 3px;
       border-radius: 50%;
@@ -508,18 +524,19 @@
       opacity: .65;
     }
     .dest-cta {
+      margin-top: 4px;
       align-self: flex-start;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      min-height: 26px;
       padding: 2px 0;
       color: var(--dest-link-ink);
       font-size: 14px;
       font-weight: 600;
+      letter-spacing: .01em;
       transition: color 160ms ease, text-shadow 180ms ease;
     }
-    .dest-cta:hover { color: var(--dest-link-hover); text-shadow: 0 0 14px rgb(196 152 255 / .56); }
+    .dest-cta:hover { color: var(--dest-link-hover); text-shadow: 0 0 14px rgb(196 152 255 / .72); }
     .dest-cta svg { flex: none; transition: transform 160ms ease; }
     .dest-cta:hover svg { transform: translateX(3px); }
     .dest-close {
@@ -540,12 +557,17 @@
     .dest-close:hover { color: var(--ink); background: rgb(164 134 255 / .16); border-color: var(--portrait-border); }
 
     @media (max-width: 1080px) {
-      .destination-card { --card-width: clamp(290px, 32vw, 340px); --portrait-size: 86px; gap: 13px; }
+      .destination-card { --card-width: clamp(290px, 32vw, 340px); --portrait-size: 86px; gap: 13px; padding: 15px 16px; }
       .dest-title { font-size: 19px; }
-      .dest-meta { gap: 3px 5px; font-size: 10px; letter-spacing: .035em; }
     }
     @media (max-width: 640px) {
-      .destination-card { --card-width: 340px; --portrait-size: 78px; gap: 12px; padding: 14px; }
+      .destination-card { --card-width: 340px; --portrait-size: 78px; gap: 12px; }
+    }
+    @media (max-width: 420px) {
+      .dest-meta { gap: 5px; font-size: 10px; letter-spacing: .035em; }
+    }
+    @media (pointer: coarse) {
+      .dest-cta { min-height: 26px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .exam-satellite::before, .satellite-reticle, .satellite-marker::before,
@@ -559,7 +581,7 @@
       .satellite-reticle { color: ButtonText; filter: none; }
       .satellite-marker::before { border-color: ButtonText; box-shadow: none; }
       .satellite-marker::after { background: ButtonText; box-shadow: none; }
-      .destination-card { grid-template-columns: 1fr; }
+      .destination-card { grid-template-columns: 1fr; border: 1px solid ButtonText; }
       .dest-cta { color: LinkText; }
       .control, .satellite-label, .destination-card, .dest-cta { border-color: ButtonText; }
       .exam-satellite[aria-expanded="true"] .satellite-label { outline: 2px solid Highlight; }
@@ -609,13 +631,13 @@
   <script>
     const EXAMS = [
       { id: "CCDV-P", vendor: "Anthropic", name: "Claude Certified Developer", questions: 142,
-        level: "Professional", shape: "sphere", star: "blue" },
+        level: "Professional", shape: "sphere", star: "blue", portraitGlow: "120 206 255" },
       { id: "CCAR-F", vendor: "Anthropic", name: "Claude Certified Architect", questions: 338,
-        level: "Foundations", shape: "cube", star: "violet" },
+        level: "Foundations", shape: "cube", star: "violet", portraitGlow: "198 138 255" },
       { id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems", questions: 98,
-        level: "Intermediate", shape: "octahedron", star: "gold" },
+        level: "Intermediate", shape: "octahedron", star: "gold", portraitGlow: "100 198 255" },
       { id: "AB-620", vendor: "Microsoft", name: "Designing and Building Integrated AI Agent Solutions in Copilot Studio",
-        questions: 111, level: "Associate", shape: "ringed", star: "amber" }
+        questions: 111, level: "Associate", shape: "ringed", star: "amber", portraitGlow: "232 132 248" }
     ];
 
     const tau = 2 * Math.PI;
@@ -794,12 +816,27 @@
       const motionButton = document.getElementById("motionSwitch");
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
       const horizontalStretch = 1.0506;
-      const meshScale = .855;
+      const meshScale = .7695;
       const smallGuide = { rx: 1.60, ry: .89, tilt: -.29 };
       const tracerTrack = { rx: 2.17, ry: .59, tilt: .32 };
       const tracerGlowRadius = 6;
       const tracerExtentX = Math.hypot(tracerTrack.rx * Math.cos(tracerTrack.tilt), tracerTrack.ry * Math.sin(tracerTrack.tilt));
-      const examTrack = { rx: 1.94, ry: 1.02, tilt: -.15 };
+      const examDepthRange = .11;
+      const examOrbits = {
+        Anthropic: { rx: 1.36, ry: .72, tilt: -.08, speed: .092, phase: -.78 },
+        Microsoft: { rx: 1.94, ry: 1.02, tilt: -.17, speed: .057, phase: .79 }
+      };
+      const examTracks = Object.values(examOrbits);
+      const outerExamRadius = Math.max(...examTracks.map(orbit => orbit.rx));
+      const examExtents = examTracks.map(orbit => {
+        const c = Math.cos(orbit.tilt), s = Math.sin(orbit.tilt);
+        return {
+          x: Math.hypot(orbit.rx * c, orbit.ry * s) * horizontalStretch,
+          y: Math.hypot(orbit.rx * s, orbit.ry * c)
+        };
+      });
+      const examExtentX = Math.max(...examExtents.map(extent => extent.x));
+      const examExtentY = Math.max(...examExtents.map(extent => extent.y));
       const goldOrbit = { speed: .16 };
       const wovenOrbits = [
         goldOrbit,
@@ -828,7 +865,7 @@
       ];
 
       let width, height, cx, cy, inset, markerSize, cardSize;
-      let scale, pixelRatio, fittedTracerTrack;
+      let scale, examOrbitScale, pixelRatio, fittedTracerTrack;
       let meshInk, trackInk, nodeInk, trackPaths, goldOrbitPath, orbitArt;
       let selected = null, hovered = null, cardSide = null, touchSelection = false;
       let motionTime = 0, orbitTime = 0, lastFrame = null, frame = 0, paused = false;
@@ -870,8 +907,11 @@
         button.append(marker, label);
         plot.append(button);
 
-        // A common orbit and even spacing keep the four targets from crossing.
-        const entry = { exam, button, marker, phase: -.78 + index * tau / EXAMS.length };
+        const orbit = examOrbits[exam.vendor];
+        const peers = EXAMS.filter(other => other.vendor === exam.vendor);
+        // Even spacing and a shared speed keep each vendor's stars apart on its orbit.
+        const phase = orbit.phase + peers.indexOf(exam) * tau / peers.length;
+        const entry = { exam, button, marker, orbit, phase };
         holdOnHover(button);
         button.addEventListener("click", event => {
           if (selected === entry) closeCard();
@@ -880,15 +920,15 @@
         return entry;
       });
 
-      function orbitPoint(track, angle) {
+      function orbitPoint(track, angle, orbitScale = scale) {
         const x = track.rx * Math.cos(angle), y = track.ry * Math.sin(angle);
         const c = Math.cos(track.tilt), s = Math.sin(track.tilt);
-        return { x: (x * c - y * s) * scale * horizontalStretch, y: (x * s + y * c) * scale };
+        return { x: (x * c - y * s) * orbitScale * horizontalStretch, y: (x * s + y * c) * orbitScale };
       }
 
-      function orbitPath(track, ticks = false) {
+      function orbitPath(track, ticks = false, orbitScale = scale) {
         const path = new Path2D();
-        const points = loop(120, angle => orbitPoint(track, angle));
+        const points = loop(120, angle => orbitPoint(track, angle, orbitScale));
         points.forEach(({ x, y }, index) => {
           if (index === 0) path.moveTo(x, y);
           else path.lineTo(x, y);
@@ -896,7 +936,7 @@
         path.closePath();
         if (ticks) {
           for (let i = 0; i < 96; i++) {
-            const { x, y } = orbitPoint(track, tau * i / 96);
+            const { x, y } = orbitPoint(track, tau * i / 96, orbitScale);
             const length = (i % 8 === 0 ? 6 : 2) / Math.hypot(x, y);
             path.moveTo(x, y);
             path.lineTo(x * (1 + length), y * (1 + length));
@@ -1067,32 +1107,42 @@
         if (ctx) drawField();
         if (!updateSatellites) return;
         for (const entry of satellites) {
-          const point = orbitPoint(examTrack, orbitTime * .095 + entry.phase);
+          const { orbit } = entry;
+          const angle = orbitTime * orbit.speed + entry.phase;
+          const point = orbitPoint(orbit, angle, examOrbitScale);
+          const depth = Math.sin(angle);
           entry.x = cx + point.x;
           entry.y = cy + point.y;
-          entry.button.style.transform = "translate3d(" + entry.x.toFixed(2) + "px, " + entry.y.toFixed(2) + "px, 0)";
+          entry.zoom = 1 + depth * examDepthRange;
+          entry.button.style.transform = "translate3d(" + entry.x.toFixed(2) + "px, " + entry.y.toFixed(2) +
+            "px, 0) scale(" + entry.zoom.toFixed(3) + ")";
+          entry.button.style.setProperty("--satellite-layer", String(2 + Math.round((depth + 1) * 10)));
         }
         if (selected) positionCard();
       }
 
       function positionCard() {
-        const { x, y } = selected;
+        const { x, y, zoom } = selected;
         const gap = 9;
         const maxX = width - inset.x - cardSize.width;
         const maxY = height - inset.bottom - cardSize.height;
         const centeredX = Math.min(maxX, Math.max(inset.x, x - cardSize.width / 2));
         const centeredY = Math.min(maxY, Math.max(inset.top, y - cardSize.height / 2));
-        const left = { side: "left", x: x - markerSize.halfWidth - gap - cardSize.width, y: centeredY };
-        const right = { side: "right", x: x + markerSize.halfWidth + gap, y: centeredY };
-        const above = { side: "above", x: centeredX, y: y - markerSize.top - gap - cardSize.height };
-        const below = { side: "below", x: centeredX, y: y + markerSize.bottom + gap };
+        const halfWidth = markerSize.halfWidth * zoom;
+        const left = { side: "left", x: x - halfWidth - gap - cardSize.width, y: centeredY };
+        const right = { side: "right", x: x + halfWidth + gap, y: centeredY };
+        const above = { side: "above", x: centeredX, y: y - markerSize.top * zoom - gap - cardSize.height };
+        const below = { side: "below", x: centeredX, y: y + markerSize.bottom * zoom + gap };
         const horizontal = x < cx ? [left, right] : [right, left];
         const vertical = y < cy ? [above, below] : [below, above];
         const candidates = [...horizontal, ...vertical];
         const fits = candidates.filter(item => item.x >= inset.x && item.x <= maxX && item.y >= inset.top && item.y <= maxY);
-        const clear = fits.filter(item => !satellites.some(entry => entry !== selected &&
-          item.x < entry.x + markerSize.halfWidth && item.x + cardSize.width > entry.x - markerSize.halfWidth &&
-          item.y < entry.y + markerSize.bottom && item.y + cardSize.height > entry.y - markerSize.top));
+        const clear = fits.filter(item => !satellites.some(entry => {
+          if (entry === selected) return false;
+          const halfWidth = markerSize.halfWidth * entry.zoom;
+          return item.x < entry.x + halfWidth && item.x + cardSize.width > entry.x - halfWidth &&
+            item.y < entry.y + markerSize.bottom * entry.zoom && item.y + cardSize.height > entry.y - markerSize.top * entry.zoom;
+        }));
         const choices = clear.length ? clear : fits;
         const placement = choices.find(item => item.side === cardSide) || choices[0] || vertical[0];
         const cardX = Math.min(maxX, Math.max(inset.x, placement.x));
@@ -1103,7 +1153,7 @@
         const dx = Math.min(cardX + cardSize.width, Math.max(cardX, x)) - x;
         const dy = Math.min(cardY + cardSize.height, Math.max(cardY, y)) - y;
         const distance = Math.hypot(dx, dy);
-        const start = Math.min(19, distance);
+        const start = Math.min(19 * zoom, distance);
         leader.style.width = (distance - start) + "px";
         leader.style.transform = "translate3d(" + x + "px, " + y + "px, 0) rotate(" +
           Math.atan2(dy, dx) + "rad) translateX(" + start + "px)";
@@ -1131,6 +1181,7 @@
         destLink.href = "./" + exam.id + ".html";
         const ink = "var(--planet-" + exam.shape + ")";
         card.style.setProperty("--planet-ink", ink);
+        card.style.setProperty("--portrait-glow-rgb", exam.portraitGlow);
         leader.style.setProperty("--planet-ink", ink);
 
         // Keep the card directly after its trigger in the keyboard order.
@@ -1167,7 +1218,7 @@
           }
           orbitArt = { theme, inks };
         }
-        const radiusX = scale * meshScale * examTrack.rx * horizontalStretch;
+        const radiusX = scale * meshScale * outerExamRadius * horizontalStretch;
         const radiusY = scale * meshScale * .54;
         trackInk = style.getPropertyValue("--rule-2").trim();
         nodeInk = style.getPropertyValue("--mesh-highlight").trim();
@@ -1191,7 +1242,12 @@
         const availableX = cx - inset.x - markerSize.halfWidth - 4;
         const availableY = Math.min(cy - inset.top - markerSize.top - 6, cy - inset.bottom - markerSize.bottom - 6);
         // Fit the plot before applying the horizontal stretch.
-        scale = Math.max(1, Math.min(availableX / examTrack.rx, availableY / 1.08, height / 2.85));
+        scale = Math.max(1, Math.min(availableX / outerExamRadius, availableY / 1.08, height / 2.85));
+        const nearZoom = 1 + examDepthRange;
+        const examRoomX = cx - inset.x - markerSize.halfWidth * nearZoom - 4;
+        const examRoomY = Math.min(cy - inset.top - markerSize.top * nearZoom - 6,
+          cy - inset.bottom - markerSize.bottom * nearZoom - 6);
+        examOrbitScale = Math.max(1, Math.min(scale, examRoomX / examExtentX, examRoomY / examExtentY));
 
         if (ctx) {
           pixelRatio = Math.min(devicePixelRatio || 1, 2);
@@ -1200,7 +1256,9 @@
           // Leave room for the tracer glow when the wider ellipse approaches the viewport edge.
           const tracerFit = Math.min(1, Math.max(1, cx - tracerGlowRadius) / (tracerExtentX * scale * horizontalStretch));
           fittedTracerTrack = { ...tracerTrack, rx: tracerTrack.rx * tracerFit, ry: tracerTrack.ry * tracerFit };
-          trackPaths = { guide: orbitPath(smallGuide, true), tracers: orbitPath(fittedTracerTrack), exams: orbitPath(examTrack) };
+          const examPaths = new Path2D();
+          for (const orbit of examTracks) examPaths.addPath(orbitPath(orbit, false, examOrbitScale));
+          trackPaths = { guide: orbitPath(smallGuide, true), tracers: orbitPath(fittedTracerTrack), exams: examPaths };
           goldOrbitPath = fitGoldOrbit();
           refreshFieldInk(style);
         }
