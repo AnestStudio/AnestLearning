@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a10">
+  <meta name="description" content="Explore practice question banks and mock exams for technical certifications.">
+  <title>Practice Exams | ANEST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+  <script>
+    const themeKey = "examtrainer.theme";
+
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f1f3fb" : "#090a10";
+    }
+
+    function readStoredTheme() {
+      try {
+        const saved = localStorage.getItem(themeKey) || localStorage.getItem("examtrainer.index.theme");
+        if (saved === "light" || saved === "dark") return saved;
+      } catch { /* The switch still works without storage. */ }
+      return null;
+    }
+
+    const initialTheme = readStoredTheme();
+    if (initialTheme) applyTheme(initialTheme);
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #090a10;
+      --raised: #181b28;
+      --hover: #202437;
+      --glass: rgb(17 19 30 / .84);
+      --sheen: rgb(228 232 255 / .07);
+      --ink: #f0f1f8;
+      --ink-2: #b9bed2;
+      --ink-3: #a2a9c1;
+      --rule: #2b3042;
+      --rule-2: #565f7b;
+      --accent: #afa5ff;
+      --accent-solid: #5f51d9;
+      --accent-hover: #6b5de0;
+      --mesh-start: #8979df;
+      --mesh-highlight: #e6deff;
+      --plot-halo: rgb(110 81 213 / .26);
+      --plot-grid: rgb(176 168 232 / .065);
+      --plot-dot: rgb(183 172 242 / .18);
+      --planet-sphere: #a8d9ff;
+      --planet-cube: #d0b1ff;
+      --planet-octahedron: #91e6d8;
+      --planet-ringed: #f4b1e5;
+      --satellite-bg: #11101e;
+      --satellite-active: #1d1932;
+      --satellite-shadow: 0 3px 9px rgb(0 0 0 / .32);
+      --star-blue: 90 191 255;
+      --star-violet: 162 128 255;
+      --star-gold: 255 198 95;
+      --star-ice: 224 239 255;
+      --card-bg: linear-gradient(150deg, #1c1731, #11121e 66%);
+      --card-shadow: 0 20px 55px rgb(0 0 0 / .55);
+      --portrait-grid: rgb(178 166 240 / .10);
+      --portrait-fill: radial-gradient(circle, #27203d, #100e1c 76%);
+      --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --gutter: clamp(14px, 2.3vw, 36px);
+      --top-gap: max(12px, env(safe-area-inset-top));
+      --top-height: 66px;
+      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 28px -20px rgb(0 0 0 / .8);
+      font-family: var(--sans);
+      -webkit-text-size-adjust: 100%;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --canvas: #f1f3fb;
+      --raised: #f6f7fd;
+      --hover: #ecedfa;
+      --glass: rgb(251 251 255 / .88);
+      --sheen: rgb(255 255 255 / .85);
+      --ink: #1c2035;
+      --ink-2: #424b66;
+      --ink-3: #5b6480;
+      --rule: #dbe0f0;
+      --rule-2: #8b94b1;
+      --accent: #4c3caa;
+      --accent-solid: #5645ce;
+      --accent-hover: #4837b7;
+      --mesh-start: #7562cc;
+      --mesh-highlight: #35288e;
+      --plot-halo: rgb(155 131 234 / .24);
+      --plot-grid: rgb(85 76 161 / .12);
+      --plot-dot: rgb(85 76 161 / .22);
+      --planet-sphere: #17628a;
+      --planet-cube: #6241a2;
+      --planet-octahedron: #09675d;
+      --planet-ringed: #923872;
+      --satellite-bg: #fafaff;
+      --satellite-active: #eee9ff;
+      --satellite-shadow: 0 3px 9px rgb(43 44 86 / .14);
+      --satellite-halo-opacity: .62;
+      --star-blue: 33 132 196;
+      --star-violet: 117 69 198;
+      --star-gold: 181 119 23;
+      --star-ice: 110 127 150;
+      --card-bg: linear-gradient(150deg, #f1edff, white 66%);
+      --card-shadow: 0 20px 55px rgb(48 45 108 / .22);
+      --portrait-grid: rgb(91 75 168 / .14);
+      --portrait-fill: radial-gradient(circle, #ded7fa, #f7f6fc 76%);
+      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 30px -22px rgb(40 49 100 / .28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    h1, h2, p { margin: 0; }
+    a, button { touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .masthead {
+      position: sticky;
+      top: var(--top-gap);
+      z-index: 20;
+      width: min(1480px, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
+      min-height: var(--top-height);
+      margin: var(--top-gap) auto 0;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      background: linear-gradient(var(--sheen), transparent 80%), var(--glass);
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+    }
+    .controls, .brand { display: flex; align-items: center; flex: none; }
+    .brand {
+      gap: 8px;
+      color: var(--accent);
+      font-size: 30px;
+      font-weight: 600;
+    }
+    .brand-mark {
+      position: relative;
+      width: 48px;
+      height: 32px;
+      color: var(--accent);
+      background: radial-gradient(circle, currentColor 0 2.5px, transparent 3px);
+    }
+    .brand-mark::before, .brand-mark::after {
+      content: "";
+      position: absolute;
+      inset: 7px 0;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      transform: rotate(-38deg);
+    }
+    .brand-mark::after { transform: rotate(38deg); }
+    .controls { margin-inline-start: auto; gap: 8px; }
+    .control {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      background: var(--raised);
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1;
+    }
+    .control svg { display: block; }
+    .control:hover { color: var(--ink); border-color: var(--rule-2); background: var(--hover); }
+    .motion-symbol { width: 10px; height: 13px; border-inline: 3px solid currentColor; }
+    .control[data-paused="true"] .motion-symbol {
+      width: 0;
+      height: 0;
+      border: solid transparent;
+      border-width: 7px 0 7px 11px;
+      border-left-color: currentColor;
+    }
+
+    .plot {
+      --plot-inset: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+      --planet-ink: var(--accent);
+      position: relative;
+      flex: 1;
+      min-height: 316px;
+      padding: 12px var(--plot-inset) max(12px, env(safe-area-inset-bottom));
+      isolation: isolate;
+    }
+    .plot::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 50%, var(--plot-halo), transparent 69%),
+        linear-gradient(90deg, var(--plot-grid) 1px, transparent 1px) center / 64px 64px,
+        linear-gradient(var(--plot-grid) 1px, transparent 1px) center / 64px 64px,
+        radial-gradient(circle, var(--plot-dot) 1px, transparent 1.5px) center / 16px 16px;
+      mask-image: radial-gradient(ellipse at 50% 50%, black 18%, transparent 76%);
+    }
+    .field-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .exam-satellite {
+      --satellite-marker-size: 42px;
+      --satellite-ring: rgb(var(--satellite-rgb) / .94);
+      --satellite-reticle: rgb(var(--satellite-rgb) / .58);
+      --satellite-glow: rgb(var(--satellite-rgb) / .68);
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+      display: grid;
+      grid-template-rows: var(--satellite-marker-size) auto;
+      justify-items: center;
+      align-content: start;
+      gap: 1px;
+      width: 74px;
+      height: 65px;
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      translate: -50% calc(-.5 * var(--satellite-marker-size));
+    }
+    .exam-satellite::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: calc(.5 * var(--satellite-marker-size));
+      left: 50%;
+      width: calc(2.25 * var(--satellite-marker-size));
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: var(--satellite-halo-opacity, 1);
+      background: radial-gradient(circle closest-side,
+        rgb(var(--satellite-rgb) / .48),
+        rgb(var(--satellite-rgb) / .31) 37%,
+        rgb(var(--satellite-rgb) / .16) 59%,
+        rgb(var(--satellite-rgb) / .05) 77%,
+        transparent);
+    }
+    .satellite-marker {
+      position: relative;
+      width: var(--satellite-marker-size);
+      height: var(--satellite-marker-size);
+      border-radius: 50%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle closest-side,
+          transparent 41%, var(--satellite-ring) 43% 48%, transparent 50% 75%,
+          var(--satellite-reticle) 77% 79%, transparent 81%),
+        radial-gradient(circle closest-side, var(--satellite-glow), transparent);
+    }
+    .satellite-marker::before,
+    .satellite-marker::after {
+      content: "";
+      position: absolute;
+    }
+    .satellite-marker::before {
+      inset: 1px;
+      background:
+        linear-gradient(var(--satellite-reticle), var(--satellite-reticle)) center / 1px 100% no-repeat,
+        linear-gradient(var(--satellite-reticle), var(--satellite-reticle)) center / 100% 1px no-repeat;
+      mask-image: radial-gradient(circle closest-side, transparent 51%, black 53%);
+    }
+    .satellite-marker::after {
+      inset: 0;
+      width: 8px;
+      height: 8px;
+      margin: auto;
+      border-radius: 50%;
+      background: color-mix(in srgb, white 78%, rgb(var(--satellite-rgb)));
+      box-shadow: 0 0 8px 1px var(--satellite-ring), 0 0 18px 6px var(--satellite-glow);
+    }
+    .satellite-label {
+      padding: 3px 8px;
+      border: 1px solid var(--rule-2);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--satellite-bg);
+      font: 600 11px/1.2 var(--mono);
+      letter-spacing: .025em;
+      white-space: nowrap;
+      box-shadow: var(--satellite-shadow);
+    }
+    .exam-satellite:is(:hover, :focus-visible, [aria-expanded="true"]) .satellite-marker {
+      filter: drop-shadow(0 0 6px var(--satellite-glow));
+    }
+    .exam-satellite:is(:hover, :focus-visible, [aria-expanded="true"]) .satellite-label {
+      border-color: var(--satellite-ring);
+      background: var(--satellite-active);
+    }
+
+    .destination-leader {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      height: 1px;
+      pointer-events: none;
+      transform-origin: left center;
+      background: var(--planet-ink);
+      box-shadow: 0 0 8px var(--planet-ink);
+    }
+    .destination-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr);
+      gap: 10px 14px;
+      align-items: center;
+      width: min(346px, calc(100% - 2 * var(--plot-inset)));
+      max-height: calc(100% - 24px);
+      padding: 14px;
+      overflow: auto;
+      border: 1px solid var(--rule-2);
+      border-top-color: var(--planet-ink);
+      border-radius: 14px;
+      background: var(--card-bg);
+      box-shadow: var(--card-shadow), 0 1px 0 var(--sheen) inset;
+      color: var(--ink);
+    }
+    .planet-portrait {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, var(--portrait-grid) 1px, transparent 1px) center / 12px 12px,
+        linear-gradient(var(--portrait-grid) 1px, transparent 1px) center / 12px 12px,
+        var(--portrait-fill);
+    }
+    .dest-body { min-width: 0; }
+    .dest-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 8px;
+      padding-inline-end: 26px;
+      color: var(--planet-ink);
+      font: 500 10px/1.35 var(--mono);
+    }
+    .dest-meta span { white-space: nowrap; }
+    .dest-title { margin-top: 4px; font-size: 21px; line-height: 1.15; }
+    .dest-name { margin-top: 3px; color: var(--ink-2); font-size: 13px; line-height: 1.4; }
+    .dest-level { margin-top: 3px; color: var(--ink-3); font-size: 11px; line-height: 1.3; }
+    .dest-cta {
+      grid-column: 2;
+      display: grid;
+      place-items: center;
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 1px solid var(--rule-2);
+      border-radius: 8px;
+      color: white;
+      background: var(--accent-solid);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .dest-cta:hover { background: var(--accent-hover); }
+    .dest-close {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 7px;
+      color: var(--ink-2);
+      background: transparent;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .dest-close:hover { color: var(--ink); background: var(--hover); }
+
+    @media (max-width: 640px) {
+      :root {
+        --gutter: 12px;
+        --top-gap: max(8px, env(safe-area-inset-top));
+        --top-height: 58px;
+      }
+      .masthead { gap: 8px; padding: 8px; }
+      .brand { gap: 6px; }
+      .controls { gap: 4px; }
+    }
+    @media (max-width: 420px) {
+      .destination-card { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 10px; padding: 12px; }
+      .dest-title { font-size: 19px; }
+    }
+    @media (forced-colors: active) {
+      .plot::before, .field-canvas, .destination-leader, .planet-portrait, .exam-satellite::before { display: none; }
+      .satellite-marker { background: none; border: 1px solid ButtonText; }
+      .satellite-marker::before { display: none; }
+      .satellite-marker::after { background: ButtonText; box-shadow: none; }
+      .destination-card { grid-template-columns: 1fr; }
+      .dest-cta { grid-column: 1; }
+      .control, .satellite-label, .destination-card, .dest-cta { border-color: ButtonText; }
+      .exam-satellite[aria-expanded="true"] .satellite-label { outline: 2px solid Highlight; }
+    }
+  </style>
+</head>
+
+<body id="top">
+  <header class="masthead">
+    <a class="brand" href="#top" aria-label="ANEST — back to top">
+      <span class="brand-mark" aria-hidden="true"></span>
+    </a>
+    <div class="controls">
+      <button class="control" type="button" id="motionSwitch" hidden aria-label="Pause motion">
+        <span class="motion-symbol" aria-hidden="true"></span>
+      </button>
+      <button class="control" type="button" id="themeSwitch" hidden aria-label="Switch to light theme">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="plot" id="plot" aria-labelledby="title">
+    <h1 class="sr-only" id="title">Practice Exams</h1>
+    <canvas class="field-canvas" id="fieldPlot" aria-hidden="true"></canvas>
+    <div class="destination-leader" id="destinationLeader" aria-hidden="true" hidden></div>
+
+    <section class="destination-card" id="destinationCard" aria-labelledby="destCode" hidden>
+      <canvas class="planet-portrait" id="planetPortrait" width="192" height="192" aria-hidden="true"></canvas>
+      <div class="dest-body">
+        <p class="dest-meta"><span id="destVendor"></span><span id="destQuestions"></span></p>
+        <h2 class="dest-title" id="destCode"></h2>
+        <p class="dest-name" id="destName"></p>
+        <p class="dest-level" id="destLevel"></p>
+      </div>
+      <a class="dest-cta" id="destLink" aria-labelledby="destLink destCode">Start Practice</a>
+      <button class="dest-close" id="destClose" type="button" aria-label="Close exam details"><span aria-hidden="true">×</span></button>
+    </section>
+  </main>
+
+  <script>
+    const EXAMS = [
+      { id: "CCDV-P", vendor: "Anthropic", name: "Claude Certified Developer", questions: 142,
+        level: "Professional", shape: "sphere", star: "blue" },
+      { id: "CCAR-F", vendor: "Anthropic", name: "Claude Certified Architect", questions: 338,
+        level: "Foundations", shape: "cube", star: "violet" },
+      { id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems", questions: 98,
+        level: "Intermediate", shape: "octahedron", star: "gold" },
+      { id: "AB-620", vendor: "Microsoft", name: "Designing and Building Integrated AI Agent Solutions in Copilot Studio",
+        questions: 111, level: "Associate", shape: "ringed", star: "ice" }
+    ];
+
+    const tau = 2 * Math.PI;
+
+    function loop(samples, pointAt) {
+      return Array.from({ length: samples + 1 }, (_, i) => pointAt(tau * i / samples));
+    }
+
+    function sphereMesh(radius) {
+      const meridians = Array.from({ length: 6 }, (_, index) => {
+        const longitude = index * Math.PI / 6;
+        return loop(36, angle => [
+          radius * Math.sin(angle) * Math.cos(longitude),
+          radius * Math.sin(angle) * Math.sin(longitude),
+          radius * Math.cos(angle)
+        ]);
+      });
+      const parallels = [-.9, -.46, 0, .46, .9].map(latitude => loop(36, angle => [
+        radius * Math.cos(latitude) * Math.cos(angle),
+        radius * Math.cos(latitude) * Math.sin(angle),
+        radius * Math.sin(latitude)
+      ]));
+      return meridians.concat(parallels);
+    }
+
+    function cubeMesh() {
+      const lines = [];
+      for (const face of [-.72, .72]) {
+        for (const grid of [-.72, -.24, .24, .72]) {
+          lines.push(
+            [[-.72, grid, face], [.72, grid, face]], [[grid, -.72, face], [grid, .72, face]],
+            [[-.72, face, grid], [.72, face, grid]], [[grid, face, -.72], [grid, face, .72]],
+            [[face, -.72, grid], [face, .72, grid]], [[face, grid, -.72], [face, grid, .72]]
+          );
+        }
+      }
+      return lines;
+    }
+
+    const equator = [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0], [1, 0, 0]];
+    const planetMeshes = {
+      sphere: sphereMesh(1),
+      cube: cubeMesh(),
+      octahedron: [
+        equator,
+        ...equator.slice(0, 4).map(point => [[0, 0, 1.2], point, [0, 0, -1.2]]),
+        ...[-.55, .55].map(z => equator.map(([x, y]) => [x * .54, y * .54, z]))
+      ],
+      ringed: [
+        ...sphereMesh(.66),
+        ...[.88, 1.11].map(radius => loop(56, angle => [radius * Math.cos(angle), radius * Math.sin(angle), 0]))
+      ]
+    };
+
+    function drawPlanet(canvas, shape) {
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const ink = getComputedStyle(canvas).getPropertyValue("--planet-ink").trim();
+      const size = canvas.width;
+      const scale = size * .32;
+      const yaw = .57, pitch = .88, roll = -.24;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const cr = Math.cos(roll), sr = Math.sin(roll);
+      const front = new Path2D(), back = new Path2D();
+
+      ctx.clearRect(0, 0, size, size);
+      ctx.save();
+      ctx.translate(size / 2, size / 2);
+      for (const curve of planetMeshes[shape]) {
+        let previous;
+        for (const [x, y, z] of curve) {
+          const horizontal = x * cy - y * sy;
+          const rotatedY = x * sy + y * cy;
+          const vertical = rotatedY * cp - z * sp;
+          const point = {
+            x: (horizontal * cr - vertical * sr) * scale,
+            y: (horizontal * sr + vertical * cr) * scale,
+            depth: rotatedY * sp + z * cp
+          };
+          if (previous) {
+            const path = point.depth + previous.depth >= 0 ? front : back;
+            path.moveTo(previous.x, previous.y);
+            path.lineTo(point.x, point.y);
+          }
+          previous = point;
+        }
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineCap = "round";
+      ctx.lineWidth = size * .016;
+      ctx.globalAlpha = .34;
+      ctx.stroke(back);
+      ctx.globalAlpha = .95;
+      ctx.shadowColor = ink;
+      ctx.shadowBlur = size * .047;
+      ctx.stroke(front);
+      ctx.restore();
+    }
+
+    // The rotating magnetic torus from the original practice page.
+    function torusSurface(u, v) {
+      const cu = Math.cos(u), su = Math.sin(u), cv = Math.cos(v), sv = Math.sin(v);
+      const tube = .94 * (.32 + .035 * Math.cos(3 * u));
+      const radius = 1 + tube * cv;
+      return {
+        x: radius * cu, y: radius * su, z: tube * sv + .18 * Math.sin(2 * u),
+        nx: cv * cu, ny: cv * su, nz: sv
+      };
+    }
+
+    function wovenOrbitPoint(orbit, angle) {
+      const x = orbit.rx * Math.cos(angle);
+      const across = orbit.ry * Math.sin(angle);
+      const y = across * Math.cos(orbit.inclination);
+      const c = Math.cos(orbit.heading), s = Math.sin(orbit.heading);
+      return {
+        x: x * c - y * s,
+        y: x * s + y * c,
+        z: across * Math.sin(orbit.inclination)
+      };
+    }
+
+    // Bake the soft light and rays once, rather than blurring every frame.
+    function makeOrbitSprite(kind, rgb, lightTheme) {
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = 96;
+      const art = sprite.getContext("2d");
+      if (!art) return sprite;
+      const ink = alpha => "rgb(" + rgb + " / " + alpha + ")";
+      const core = lightTheme ? ink(1) : "#fffcf8";
+      art.translate(48, 48);
+
+      const halo = art.createRadialGradient(0, 0, 0, 0, 0, 47);
+      halo.addColorStop(0, ink(lightTheme ? .66 : .92));
+      halo.addColorStop(.23, ink(.48));
+      halo.addColorStop(.57, ink(.12));
+      halo.addColorStop(1, ink(0));
+      art.fillStyle = halo;
+      art.fillRect(-48, -48, 96, 96);
+
+      if (kind === "flare") {
+        for (const [angle, length] of [[0, 42], [tau / 4, 42], [tau / 8, 24], [-tau / 8, 24]]) {
+          art.save();
+          art.rotate(angle);
+          const ray = art.createLinearGradient(-length, 0, length, 0);
+          ray.addColorStop(0, ink(0));
+          ray.addColorStop(.24, ink(.72));
+          ray.addColorStop(.5, core);
+          ray.addColorStop(.76, ink(.72));
+          ray.addColorStop(1, ink(0));
+          art.fillStyle = ray;
+          art.beginPath();
+          art.moveTo(-length, 0);
+          art.lineTo(0, -2.5);
+          art.lineTo(length, 0);
+          art.lineTo(0, 2.5);
+          art.fill();
+          art.restore();
+        }
+      }
+      art.fillStyle = core;
+      art.beginPath();
+      art.arc(0, 0, 7.5, 0, tau);
+      art.fill();
+      return sprite;
+    }
+
+    function mountFieldPlot() {
+      const plot = document.getElementById("plot");
+      const canvas = document.getElementById("fieldPlot");
+      const ctx = canvas.getContext("2d");
+      const card = document.getElementById("destinationCard");
+      const leader = document.getElementById("destinationLeader");
+      const portrait = document.getElementById("planetPortrait");
+      const destLink = document.getElementById("destLink");
+      const motionButton = document.getElementById("motionSwitch");
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+      const horizontalStretch = 1.0506;
+      const smallGuide = { rx: 1.60, ry: .89, tilt: -.29 };
+      const tracerTrack = { rx: 2.01, ry: .55, tilt: .32 };
+      const examTrack = { rx: 1.94, ry: 1.02, tilt: -.15 };
+      const goldOrbit = { speed: .16 };
+      const wovenOrbits = [
+        goldOrbit,
+        { rx: 1.41, ry: 1.03, heading: -.70, inclination: .40, speed: -.17 },
+        { rx: 1.18, ry: .78, heading: .95, inclination: .53, speed: .20 }
+      ];
+      const orbitLights = [
+        { orbit: 0, kind: "flare", tone: "gold", phase: .64, size: 29 },
+        { orbit: 0, kind: "bead", tone: "gold", phase: 2.96, size: 11, trail: .45 },
+        { orbit: 1, kind: "flare", tone: "ice", phase: 2.62, size: 23 },
+        { orbit: 1, kind: "bead", tone: "blue", phase: 5.95, size: 9 },
+        { orbit: 2, kind: "flare", tone: "violet", phase: 1.95, size: 19 },
+        { orbit: 2, kind: "bead", tone: "violet", phase: 5.32, size: 13 }
+      ];
+      const starDust = Array.from({ length: 26 }, (_, index) => {
+        const angle = index * 2.39996;
+        const radius = .43 + (index * 17 % 31) / 30 * 1.22;
+        return {
+          x: radius * Math.cos(angle), y: radius * Math.sin(angle), z: (index * 13 % 19 - 9) * .058,
+          size: index % 6 === 0 ? 1.35 : .68
+        };
+      });
+      const curves = [
+        ...Array.from({ length: 48 }, (_, i) => loop(100, u => torusSurface(u, 2 * u + tau * i / 48))),
+        ...Array.from({ length: 52 }, (_, i) => loop(32, v => torusSurface(tau * i / 52, v)))
+      ];
+
+      let width, height, cx, cy, inset, markerSize, cardSize;
+      let scale, pixelRatio;
+      let meshInk, trackInk, nodeInk, trackPaths, goldOrbitPath, orbitArt;
+      let selected = null, hovered = null, cardSide = null, touchSelection = false;
+      let motionTime = 0, orbitTime = 0, lastFrame = null, frame = 0, paused = false;
+
+      function holdOnHover(element) {
+        element.addEventListener("pointerenter", event => {
+          if (event.pointerType !== "touch") hovered = element;
+        });
+        element.addEventListener("pointerleave", () => {
+          if (hovered === element) hovered = null;
+        });
+      }
+
+      const satellites = EXAMS.map((exam, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "exam-satellite";
+        button.style.setProperty("--satellite-rgb", "var(--star-" + exam.star + ")");
+        button.setAttribute("aria-label", exam.id + ": " + exam.name);
+        button.setAttribute("aria-controls", card.id);
+        button.setAttribute("aria-expanded", "false");
+
+        const marker = document.createElement("span");
+        marker.className = "satellite-marker";
+        marker.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.className = "satellite-label";
+        label.textContent = exam.id;
+        button.append(marker, label);
+        plot.append(button);
+
+        // A common orbit and even spacing keep the four targets from crossing.
+        const entry = { exam, button, marker, phase: -.78 + index * tau / EXAMS.length };
+        holdOnHover(button);
+        button.addEventListener("click", event => {
+          if (selected === entry) closeCard();
+          else openCard(entry, event);
+        });
+        return entry;
+      });
+
+      function orbitPoint(track, angle) {
+        const x = track.rx * Math.cos(angle), y = track.ry * Math.sin(angle);
+        const c = Math.cos(track.tilt), s = Math.sin(track.tilt);
+        return { x: (x * c - y * s) * scale * horizontalStretch, y: (x * s + y * c) * scale };
+      }
+
+      function orbitPath(track, ticks = false) {
+        const path = new Path2D();
+        const points = loop(120, angle => orbitPoint(track, angle));
+        points.forEach(({ x, y }, index) => {
+          if (index === 0) path.moveTo(x, y);
+          else path.lineTo(x, y);
+        });
+        path.closePath();
+        if (ticks) {
+          for (let i = 0; i < 96; i++) {
+            const { x, y } = orbitPoint(track, tau * i / 96);
+            const length = (i % 8 === 0 ? 6 : 2) / Math.hypot(x, y);
+            path.moveTo(x, y);
+            path.lineTo(x * (1 + length), y * (1 + length));
+          }
+        }
+        return path;
+      }
+
+      function projectFieldPoint(point, view, projected) {
+        const { yawCos, yawSin, pitchCos, pitchSin, rollCos, rollSin } = view;
+        const x = yawCos * point.x - yawSin * point.y;
+        const y = yawSin * point.x + yawCos * point.y;
+        const projectedY = y * pitchCos - point.z * pitchSin;
+        const depth = y * pitchSin + point.z * pitchCos;
+        const perspective = scale / (1 - .09 * depth);
+        projected.x = (x * rollCos - projectedY * rollSin) * perspective * horizontalStretch;
+        projected.y = (x * rollSin + projectedY * rollCos) * perspective;
+        projected.depth = depth;
+        return projected;
+      }
+
+      function projectOrbitPoint(orbit, angle, view, point) {
+        if (orbit !== goldOrbit) return projectFieldPoint(wovenOrbitPoint(orbit, angle), view, point);
+        const sine = Math.sin(angle);
+        const x = goldOrbit.rx * Math.cos(angle), y = goldOrbit.ry * sine;
+        const c = Math.cos(goldOrbit.tilt), s = Math.sin(goldOrbit.tilt);
+        point.x = x * c - y * s;
+        point.y = x * s + y * c;
+        point.depth = .75 * sine;
+        return point;
+      }
+
+      function fitGoldOrbit() {
+        const glowPadding = 30;
+        const limitX = Math.max(1, cx - inset.x - glowPadding);
+        const limitY = Math.max(1, Math.min(limitX * .68, cy - Math.max(inset.top, inset.bottom) - glowPadding));
+        goldOrbit.tilt = -Math.min(.14, Math.atan(limitY / limitX) * .5);
+        const c2 = Math.cos(goldOrbit.tilt) ** 2, s2 = Math.sin(goldOrbit.tilt) ** 2;
+        // Solve the rotated ellipse's axis lengths from its available screen width and height.
+        goldOrbit.rx = Math.sqrt((limitX ** 2 * c2 - limitY ** 2 * s2) / (c2 - s2));
+        goldOrbit.ry = Math.sqrt((limitY ** 2 * c2 - limitX ** 2 * s2) / (c2 - s2));
+
+        const near = new Path2D(), far = new Path2D();
+        near.ellipse(0, 0, goldOrbit.rx, goldOrbit.ry, goldOrbit.tilt, 0, Math.PI);
+        far.ellipse(0, 0, goldOrbit.rx, goldOrbit.ry, goldOrbit.tilt, Math.PI, tau);
+        return { near, far };
+      }
+
+      function drawOrbitTrail(light, angle, head, view, opacity) {
+        const orbit = wovenOrbits[light.orbit], direction = Math.sign(orbit.speed);
+        const tail = angle - direction * light.trail;
+        const point = projectOrbitPoint(orbit, tail, view, {});
+        const gradient = ctx.createLinearGradient(point.x, point.y, head.x, head.y);
+        gradient.addColorStop(0, "transparent");
+        gradient.addColorStop(.7, "rgb(" + orbitArt.inks[light.tone] + " / .3)");
+        gradient.addColorStop(1, "rgb(" + orbitArt.inks[light.tone] + " / .88)");
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 1.45;
+        ctx.globalAlpha = opacity;
+        ctx.beginPath();
+        ctx.moveTo(point.x, point.y);
+        for (let i = 1; i <= 10; i++) {
+          projectOrbitPoint(orbit, tail + (angle - tail) * i / 10, view, point);
+          ctx.lineTo(point.x, point.y);
+        }
+        ctx.stroke();
+      }
+
+      function drawWovenLayer(lights, view, near) {
+        ctx.strokeStyle = "rgb(" + orbitArt.inks.gold + ")";
+        ctx.globalAlpha = .24;
+        ctx.lineWidth = .75;
+        ctx.stroke(near ? goldOrbitPath.near : goldOrbitPath.far);
+        for (const { light, angle, point } of lights) {
+          if ((point.depth >= 0) !== near) continue;
+          const opacity = .72 + .17 * Math.tanh(point.depth);
+          const pulse = .92 + .08 * Math.sin(motionTime * 1.55 + light.phase * 2);
+          const radius = light.size * Math.min(1, Math.max(.63, scale / 124));
+          if (light.trail) drawOrbitTrail(light, angle, point, view, opacity);
+          ctx.globalAlpha = opacity * pulse;
+          ctx.drawImage(light.sprite, point.x - radius, point.y - radius, 2 * radius, 2 * radius);
+        }
+      }
+
+      function drawField() {
+        ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        ctx.translate(cx, cy);
+
+        ctx.strokeStyle = trackInk;
+        ctx.lineWidth = .85;
+        ctx.globalAlpha = .62;
+        ctx.stroke(trackPaths.guide);
+        ctx.globalAlpha = .48;
+        ctx.stroke(trackPaths.exams);
+        ctx.setLineDash([2, 5]);
+        ctx.globalAlpha = .66;
+        ctx.stroke(trackPaths.tracers);
+        ctx.setLineDash([]);
+
+        const yaw = .4 + motionTime * .095, pitch = .91 + .07 * Math.sin(motionTime * .11), roll = -.32;
+        const yawCos = Math.cos(yaw), yawSin = Math.sin(yaw), pitchCos = Math.cos(pitch), pitchSin = Math.sin(pitch);
+        const rollCos = Math.cos(roll), rollSin = Math.sin(roll);
+        const view = { yawCos, yawSin, pitchCos, pitchSin, rollCos, rollSin };
+        const point = {};
+        ctx.fillStyle = nodeInk;
+        ctx.globalAlpha = .32;
+        ctx.beginPath();
+        for (const star of starDust) {
+          projectFieldPoint(star, view, point);
+          ctx.moveTo(point.x + star.size, point.y);
+          ctx.arc(point.x, point.y, star.size, 0, tau);
+        }
+        ctx.fill();
+
+        const wovenLights = orbitLights.map(light => {
+          const orbit = wovenOrbits[light.orbit];
+          const angle = motionTime * orbit.speed + light.phase;
+          const point = projectOrbitPoint(orbit, angle, view, {});
+          return { light, angle, point };
+        });
+        drawWovenLayer(wovenLights, view, false);
+
+        const front = new Path2D(), back = new Path2D();
+        for (const curve of curves) {
+          let lastX = 0, lastY = 0, lastPath = null;
+          for (let i = 0; i < curve.length; i++) {
+            const p = curve[i];
+            projectFieldPoint(p, view, point);
+            const normalZ = (yawSin * p.nx + yawCos * p.ny) * pitchSin + p.nz * pitchCos;
+            const path = normalZ > 0 ? front : back;
+            if (i > 0) {
+              if (lastPath !== path) path.moveTo(lastX, lastY);
+              path.lineTo(point.x, point.y);
+              lastPath = path;
+            }
+            lastX = point.x;
+            lastY = point.y;
+          }
+        }
+        ctx.strokeStyle = meshInk;
+        ctx.lineWidth = .7;
+        ctx.globalAlpha = .22;
+        ctx.stroke(back);
+        ctx.lineWidth = 2.8;
+        ctx.globalAlpha = .12;
+        ctx.stroke(front);
+        ctx.lineWidth = .92;
+        ctx.globalAlpha = .9;
+        ctx.stroke(front);
+        drawWovenLayer(wovenLights, view, true);
+
+        // Keep the original two smaller, decorative tracers on their own orbit.
+        ctx.fillStyle = nodeInk;
+        for (const offset of [0, Math.PI]) {
+          const { x, y } = orbitPoint(tracerTrack, motionTime * .17 + offset + .45);
+          ctx.globalAlpha = .15;
+          ctx.beginPath(); ctx.arc(x, y, 6, 0, tau); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.arc(x, y, 2.4, 0, tau); ctx.fill();
+        }
+      }
+
+      function render(updateSatellites = true) {
+        if (!width || !height) return;
+        if (ctx) drawField();
+        if (!updateSatellites) return;
+        for (const entry of satellites) {
+          const point = orbitPoint(examTrack, orbitTime * .095 + entry.phase);
+          entry.x = cx + point.x;
+          entry.y = cy + point.y;
+          entry.button.style.transform = "translate3d(" + entry.x.toFixed(2) + "px, " + entry.y.toFixed(2) + "px, 0)";
+        }
+        if (selected) positionCard();
+      }
+
+      function positionCard() {
+        const { x, y } = selected;
+        const gap = 9;
+        const maxX = width - inset.x - cardSize.width;
+        const maxY = height - inset.bottom - cardSize.height;
+        const centeredX = Math.min(maxX, Math.max(inset.x, x - cardSize.width / 2));
+        const centeredY = Math.min(maxY, Math.max(inset.top, y - cardSize.height / 2));
+        const left = { side: "left", x: x - markerSize.halfWidth - gap - cardSize.width, y: centeredY };
+        const right = { side: "right", x: x + markerSize.halfWidth + gap, y: centeredY };
+        const above = { side: "above", x: centeredX, y: y - markerSize.top - gap - cardSize.height };
+        const below = { side: "below", x: centeredX, y: y + markerSize.bottom + gap };
+        const horizontal = x < cx ? [left, right] : [right, left];
+        const vertical = y < cy ? [above, below] : [below, above];
+        const candidates = [...horizontal, ...vertical];
+        const fits = candidates.filter(item => item.x >= inset.x && item.x <= maxX && item.y >= inset.top && item.y <= maxY);
+        const clear = fits.filter(item => !satellites.some(entry => entry !== selected &&
+          item.x < entry.x + markerSize.halfWidth && item.x + cardSize.width > entry.x - markerSize.halfWidth &&
+          item.y < entry.y + markerSize.bottom && item.y + cardSize.height > entry.y - markerSize.top));
+        const choices = clear.length ? clear : fits;
+        const placement = choices.find(item => item.side === cardSide) || choices[0] || vertical[0];
+        const cardX = Math.min(maxX, Math.max(inset.x, placement.x));
+        const cardY = Math.min(maxY, Math.max(inset.top, placement.y));
+
+        cardSide = placement.side;
+        card.style.transform = "translate3d(" + cardX.toFixed(2) + "px, " + cardY.toFixed(2) + "px, 0)";
+        const dx = Math.min(cardX + cardSize.width, Math.max(cardX, x)) - x;
+        const dy = Math.min(cardY + cardSize.height, Math.max(cardY, y)) - y;
+        const distance = Math.hypot(dx, dy);
+        const start = Math.min(19, distance);
+        leader.style.width = (distance - start) + "px";
+        leader.style.transform = "translate3d(" + x + "px, " + y + "px, 0) rotate(" +
+          Math.atan2(dy, dx) + "rad) translateX(" + start + "px)";
+      }
+
+      function measureCard() {
+        if (!selected) return;
+        const rect = card.getBoundingClientRect();
+        cardSize = { width: rect.width, height: rect.height };
+        positionCard();
+      }
+
+      function openCard(entry, event) {
+        selected?.button.setAttribute("aria-expanded", "false");
+        selected = entry;
+        cardSide = null;
+        touchSelection = event.pointerType === "touch" || matchMedia("(hover: none)").matches;
+
+        const { exam } = entry;
+        entry.button.setAttribute("aria-expanded", "true");
+        document.getElementById("destCode").textContent = exam.id;
+        document.getElementById("destVendor").textContent = exam.vendor;
+        document.getElementById("destQuestions").textContent = exam.questions + " questions";
+        document.getElementById("destName").textContent = exam.name;
+        document.getElementById("destLevel").textContent = exam.level;
+        destLink.href = "./" + exam.id + ".html";
+        const ink = "var(--planet-" + exam.shape + ")";
+        card.style.setProperty("--planet-ink", ink);
+        leader.style.setProperty("--planet-ink", ink);
+
+        // Keep the card directly after its trigger in the keyboard order.
+        entry.button.after(card);
+        card.hidden = false;
+        leader.hidden = false;
+        drawPlanet(portrait, exam.shape);
+        measureCard();
+        if (event.detail === 0) destLink.focus({ preventScroll: true });
+      }
+
+      function closeCard(restoreFocus = false) {
+        const { button } = selected;
+        button.setAttribute("aria-expanded", "false");
+        selected = null;
+        touchSelection = false;
+        if (hovered === card) hovered = null;
+        card.hidden = true;
+        leader.hidden = true;
+        if (restoreFocus) button.focus({ preventScroll: true });
+      }
+
+      function refreshFieldInk(style = getComputedStyle(plot)) {
+        if (!ctx) return;
+        const theme = document.documentElement.dataset.theme;
+        if (orbitArt?.theme !== theme) {
+          const inks = Object.fromEntries(["gold", "blue", "violet", "ice"].map(tone =>
+            [tone, style.getPropertyValue("--star-" + tone).trim()]));
+          const sprites = new Map();
+          for (const light of orbitLights) {
+            const key = light.kind + "/" + light.tone;
+            if (!sprites.has(key)) sprites.set(key, makeOrbitSprite(light.kind, inks[light.tone], theme === "light"));
+            light.sprite = sprites.get(key);
+          }
+          orbitArt = { theme, inks };
+        }
+        const radiusX = scale * examTrack.rx * horizontalStretch;
+        trackInk = style.getPropertyValue("--rule-2").trim();
+        nodeInk = style.getPropertyValue("--mesh-highlight").trim();
+        meshInk = ctx.createLinearGradient(-radiusX, -scale * .54, radiusX, scale * .54);
+        meshInk.addColorStop(0, style.getPropertyValue("--mesh-start").trim());
+        meshInk.addColorStop(.5, style.getPropertyValue("--accent").trim());
+        meshInk.addColorStop(1, nodeInk);
+      }
+
+      function resize() {
+        width = plot.clientWidth;
+        height = plot.clientHeight;
+        cx = width / 2;
+        cy = height / 2;
+        const style = getComputedStyle(plot);
+        inset = { x: parseFloat(style.paddingLeft), top: parseFloat(style.paddingTop), bottom: parseFloat(style.paddingBottom) };
+
+        const [first] = satellites;
+        markerSize = { halfWidth: first.button.offsetWidth / 2, top: first.marker.offsetHeight / 2 };
+        markerSize.bottom = first.button.offsetHeight - markerSize.top;
+        const availableX = cx - inset.x - markerSize.halfWidth - 4;
+        const availableY = Math.min(cy - inset.top - markerSize.top - 6, cy - inset.bottom - markerSize.bottom - 6);
+        // Fit the plot before applying the horizontal stretch.
+        scale = Math.max(1, Math.min(availableX / examTrack.rx, availableY / 1.08, height / 2.85));
+
+        if (ctx) {
+          pixelRatio = Math.min(devicePixelRatio || 1, 2);
+          canvas.width = Math.round(width * pixelRatio);
+          canvas.height = Math.round(height * pixelRatio);
+          trackPaths = { guide: orbitPath(smallGuide, true), tracers: orbitPath(tracerTrack), exams: orbitPath(examTrack) };
+          goldOrbitPath = fitGoldOrbit();
+          refreshFieldInk(style);
+        }
+        render();
+        measureCard();
+      }
+
+      function animate(now) {
+        const elapsed = lastFrame === null ? 0 : Math.min((now - lastFrame) / 1000, .15);
+        lastFrame = now;
+        if (elapsed > 0) {
+          const focus = document.activeElement;
+          const keyboardHold = plot.contains(focus) && focus.matches(":focus-visible");
+          const orbitMoving = !hovered && !keyboardHold && !touchSelection;
+          motionTime += elapsed;
+          if (orbitMoving) orbitTime += elapsed;
+          render(orbitMoving);
+        }
+        frame = requestAnimationFrame(animate);
+      }
+
+      function syncMotion() {
+        cancelAnimationFrame(frame);
+        lastFrame = null;
+        motionButton.hidden = reducedMotion.matches;
+        motionButton.dataset.paused = String(paused);
+        const label = paused ? "Resume motion" : "Pause motion";
+        motionButton.setAttribute("aria-label", label);
+        motionButton.title = label;
+        if (!paused && !reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(animate);
+      }
+
+      holdOnHover(card);
+      document.getElementById("destClose").addEventListener("click", () => closeCard(true));
+      plot.addEventListener("click", event => {
+        if (selected && !event.target.closest(".destination-card, .exam-satellite")) closeCard();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || !selected) return;
+        event.preventDefault();
+        closeCard(card.contains(document.activeElement));
+      });
+      motionButton.addEventListener("click", () => { paused = !paused; syncMotion(); });
+      reducedMotion.addEventListener("change", syncMotion);
+      document.addEventListener("visibilitychange", syncMotion);
+      new ResizeObserver(resize).observe(plot);
+      new ResizeObserver(measureCard).observe(card);
+      resize();
+      syncMotion();
+      return () => {
+        refreshFieldInk();
+        if (selected) drawPlanet(portrait, selected.exam.shape);
+        render();
+      };
+    }
+
+    const repaintPlot = mountFieldPlot();
+    const themeSwitch = document.getElementById("themeSwitch");
+
+    function updateThemeLabel() {
+      const action = document.documentElement.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+      themeSwitch.setAttribute("aria-label", action);
+      themeSwitch.title = action;
+    }
+
+    function syncSharedTheme(theme) {
+      if ((theme !== "light" && theme !== "dark") || theme === document.documentElement.dataset.theme) return;
+      applyTheme(theme);
+      updateThemeLabel();
+      repaintPlot();
+    }
+
+    themeSwitch.hidden = false;
+    updateThemeLabel();
+    themeSwitch.addEventListener("click", () => {
+      const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      syncSharedTheme(theme);
+      try { localStorage.setItem(themeKey, theme); } catch { /* Session-only preference. */ }
+    });
+    window.addEventListener("storage", event => {
+      if (event.key === themeKey) syncSharedTheme(event.newValue);
+    });
+    window.addEventListener("pageshow", () => syncSharedTheme(readStoredTheme()));
+  </script>
+</body>
+
+</html>
