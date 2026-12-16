@@ -997,7 +997,7 @@
       return sprite;
     }
 
-    // 3D raymarched purple-black liquid matter globule (WebGL GPU shader at 256x256 with 2D Canvas fallback).
+    // 3D raymarched sculptural dark obsidian-chrome dimpled liquid core (WebGL 256x256 with 2D fallback).
     function createLiquidCore() {
       const glSize = 256;
 
@@ -1027,34 +1027,36 @@ precision mediump float;
           varying vec2 vUv;
           uniform float uTime;
           uniform float uLight;
-          uniform vec3 uB1;
-          uniform vec3 uB2;
-          uniform vec3 uB3;
-          uniform vec3 uB4;
           uniform vec2 uRot;
-
-          float smin(float a, float b, float k) {
-            float h = max(k - abs(a - b), 0.0) / k;
-            return min(a, b) - h * h * k * 0.25;
-          }
+          uniform vec2 uTilt;
 
           float sdf(vec3 p) {
-            float d = length(p) - 0.61;
-            d = smin(d, length(p - uB1) - 0.42, 0.35);
-            d = smin(d, length(p - uB2) - 0.39, 0.35);
-            d = smin(d, length(p - uB3) - 0.37, 0.33);
-            d = smin(d, length(p - uB4) - 0.34, 0.32);
+            float x1 = p.x * uRot.x - p.z * uRot.y;
+            float z1 = p.x * uRot.y + p.z * uRot.x;
+            vec3 q = vec3(x1, p.y * uTilt.x - z1 * uTilt.y, p.y * uTilt.y + z1 * uTilt.x);
+            float r = length(q);
+            if (r < 0.0001) return -0.75;
+            vec3 u = q / r;
 
-            vec3 r = vec3(p.x * uRot.x - p.z * uRot.y, p.y, p.x * uRot.y + p.z * uRot.x);
-            float w1 = sin(r.x * 4.2 + r.y * 2.8 - r.z * 2.1 + uTime * 1.85);
-            float w2 = sin(-r.x * 3.1 + r.y * 4.5 + r.z * 3.2 - uTime * 2.25);
-            float w3 = sin(r.x * 4.0 - r.y * 3.8 + r.z * 5.2 + uTime * 2.75);
-            float w4 = sin(-r.x * 5.8 + r.y * 6.1 - r.z * 5.0 - uTime * 3.25);
-            return d - (w1 * 0.044 + w2 * 0.034 + w3 * 0.025 + w4 * 0.014);
+            // Gentle 3D fluid domain warp for organic shifting dimples & swells.
+            vec3 w = u + 0.19 * vec3(
+              sin(u.y * 2.6 + u.z * 2.1 + uTime * 0.92),
+              sin(u.z * 2.8 - u.x * 2.3 - uTime * 0.85),
+              sin(u.x * 2.5 + u.y * 2.5 + uTime * 1.02)
+            );
+
+            float d1 = sin(w.x * 3.0 + w.y * 2.0 - w.z * 1.8 + uTime * 1.32) * cos(w.y * 2.3 - w.z * 2.1 - uTime * 0.92);
+            float d2 = sin(-w.x * 2.3 + w.y * 3.4 + w.z * 2.5 - uTime * 1.58) * cos(w.z * 2.6 + w.x * 1.9 + uTime * 1.06);
+            float d3 = sin(w.x * 4.1 - w.y * 3.1 + w.z * 3.6 + uTime * 1.95);
+            float d4 = sin(-w.x * 2.0 - w.y * 1.7 + w.z * 2.2 - uTime * 1.02);
+            float d5 = sin(w.x * 5.2 + w.y * 4.8 - w.z * 4.5 - uTime * 2.45);
+
+            float disp = d1 * 0.072 + d2 * 0.062 + d3 * 0.028 + d4 * 0.036 + d5 * 0.009;
+            return r - (0.76 + disp);
           }
 
           vec3 calcNormal(vec3 p) {
-            const float e = 0.010;
+            const float e = 0.009;
             const vec2 k = vec2(1.0, -1.0);
             return normalize(
               k.xyy * sdf(p + k.xyy * e) +
@@ -1066,9 +1068,9 @@ precision mediump float;
 
           void main() {
             // Flip Y so canvas top-left matches upper-left key lighting.
-            vec2 xy = vec2(vUv.x, -vUv.y) * 1.08;
+            vec2 xy = vec2(vUv.x, -vUv.y) * 1.06;
             float r2 = dot(xy, xy);
-            const float RMAX2 = 1.1236;
+            const float RMAX2 = 1.0816;
             if (r2 >= RMAX2) {
               gl_FragColor = vec4(0.0);
               return;
@@ -1079,11 +1081,11 @@ precision mediump float;
             float minD = 9.0;
             float bestZ = z;
 
-            for (int step = 0; step < 38; step++) {
+            for (int step = 0; step < 44; step++) {
               float d = sdf(vec3(xy, z));
               if (d < minD) { minD = d; bestZ = z; }
-              if (d < 0.0015) { hit = true; break; }
-              z -= d * 0.52;
+              if (d < 0.0012) { hit = true; break; }
+              z -= d * 0.42;
               if (z < -zStart) break;
             }
 
@@ -1102,60 +1104,56 @@ precision mediump float;
 
             vec3 pos = vec3(xy, z);
             vec3 n = calcNormal(pos);
-
-            // Subtle traveling capillary liquid surface ripples across the glossy body.
-            vec3 rp = vec3(pos.x * uRot.x - pos.z * uRot.y, pos.y, pos.x * uRot.y + pos.z * uRot.x);
-            float c1 = cos(rp.x * 7.8 + rp.y * 5.2 - rp.z * 4.4 + uTime * 3.1);
-            float c2 = cos(-rp.x * 6.4 + rp.y * 8.2 + rp.z * 5.8 - uTime * 3.6);
-            vec3 rPerturb = vec3(c1 * 0.085 - c2 * 0.065, c1 * 0.055 + c2 * 0.080, -c1 * 0.045 + c2 * 0.055);
-            n = normalize(n + rPerturb - dot(rPerturb, n) * n);
-
             float ndv = max(n.z, 0.0);
-            float fres = pow(max(1.0 - ndv, 0.0001), 2.7);
-            float rimSharp = pow(max(1.0 - ndv, 0.0001), 4.7);
+            float fres = pow(max(1.0 - ndv, 0.0001), 2.65);
+            float rimSharp = pow(max(1.0 - ndv, 0.0001), 5.2);
 
-            // Glossy reflected liquid environment ribbons.
+            // Liquid black-chrome / obsidian studio reflection ribbons.
             vec2 refXY = 2.0 * ndv * n.xy;
-            float ribbon1 = pow(max(0.0001, 1.0 - abs(refXY.y * 0.86 + refXY.x * 0.52 + 0.58) * 3.4), 3.6);
-            float ribbon2 = pow(max(0.0001, 1.0 - abs(refXY.y - 0.16 * sin(refXY.x * 2.2 + uTime * 0.55)) * 4.4), 3.2);
-            float ribbon3 = pow(max(0.0001, 1.0 - abs(refXY.y * 0.68 - refXY.x * 0.74 - 0.68) * 3.2), 3.0);
+            float skyTop = pow(max(0.0001, -refXY.y * 0.78 - refXY.x * 0.45 + 0.25), 2.4);
+            float band1 = pow(max(0.0001, 1.0 - abs(refXY.y * 0.84 + refXY.x * 0.54 + 0.56) * 3.1), 3.4);
+            float band2 = pow(max(0.0001, 1.0 - abs(refXY.y - 0.14 * sin(refXY.x * 2.6 + uTime * 0.5)) * 4.2), 3.2);
+            float band3 = pow(max(0.0001, 1.0 - abs(refXY.y * 0.65 - refXY.x * 0.76 - 0.68) * 3.0), 3.0);
 
-            vec3 h1 = normalize(vec3(-0.35, -0.40, 0.847));
-            vec3 h2 = normalize(vec3(0.44, 0.35, 0.827));
-            vec3 l1 = normalize(vec3(-0.54, -0.60, 0.59));
+            vec3 h1 = normalize(vec3(-0.34, -0.44, 0.831));
+            vec3 h2 = normalize(vec3(0.48, 0.36, 0.800));
+            vec3 l1 = normalize(vec3(-0.52, -0.62, 0.587));
             float nh1 = max(dot(n, h1), 0.0001);
             float nh2 = max(dot(n, h2), 0.0001);
             float diff = max(dot(n, l1), 0.0);
-            float specSharp = pow(nh1, 84.0);
-            float specWet = pow(nh1, 19.0);
-            float specBack = pow(nh2, 24.0);
+            float specSharp = pow(nh1, 96.0);
+            float specWet = pow(nh1, 18.0);
+            float specBack = pow(nh2, 22.0);
 
-            float lobe = clamp((length(pos) - 0.65) / 0.26, 0.0, 1.0);
+            // Subtle ambient occlusion inside concave liquid dimples.
+            float ao = clamp((length(pos) - 0.58) / 0.25, 0.26, 1.0);
 
-            // Softer smoky-lavender & obsidian-black liquid palette (Dark + Light themes).
-            vec3 darkCol = vec3(5.0, 3.0, 10.0)
-              + diff * vec3(18.0, 12.0, 32.0)
-              + lobe * vec3(24.0, 16.0, 42.0)
-              + fres * vec3(96.0, 66.0, 144.0)
-              + rimSharp * vec3(116.0, 88.0, 158.0)
-              + ribbon1 * vec3(138.0, 104.0, 184.0)
-              + ribbon2 * vec3(62.0, 44.0, 96.0)
-              + ribbon3 * vec3(58.0, 42.0, 98.0)
-              + specWet * vec3(86.0, 68.0, 124.0)
-              + specBack * vec3(62.0, 44.0, 102.0)
-              + specSharp * vec3(246.0, 238.0, 255.0);
+            // Dark liquid obsidian-chrome with a very subtle smoky-violet sheen.
+            vec3 darkBody = vec3(7.0, 5.0, 11.0)
+              + diff * vec3(23.0, 19.0, 30.0)
+              + skyTop * vec3(60.0, 53.0, 75.0)
+              + band1 * vec3(128.0, 116.0, 150.0)
+              + band2 * vec3(53.0, 46.0, 69.0)
+              + band3 * vec3(49.0, 42.0, 69.0)
+              + specWet * vec3(81.0, 74.0, 98.0)
+              + specBack * vec3(57.0, 50.0, 75.0);
+            vec3 darkCol = darkBody * ao
+              + fres * vec3(74.0, 61.0, 100.0)
+              + rimSharp * vec3(104.0, 92.0, 135.0)
+              + specSharp * vec3(246.0, 241.0, 255.0);
 
-            vec3 lightCol = vec3(12.0, 9.0, 20.0)
-              + diff * vec3(22.0, 16.0, 40.0)
-              + lobe * vec3(26.0, 18.0, 46.0)
-              + fres * vec3(74.0, 52.0, 114.0)
-              + rimSharp * vec3(54.0, 40.0, 82.0)
-              + ribbon1 * vec3(148.0, 114.0, 188.0)
-              + ribbon2 * vec3(60.0, 44.0, 92.0)
-              + ribbon3 * vec3(54.0, 40.0, 90.0)
-              + specWet * vec3(98.0, 80.0, 136.0)
-              + specBack * vec3(58.0, 42.0, 94.0)
-              + specSharp * vec3(248.0, 242.0, 255.0);
+            vec3 lightBody = vec3(15.0, 13.0, 21.0)
+              + diff * vec3(27.0, 23.0, 36.0)
+              + skyTop * vec3(70.0, 63.0, 87.0)
+              + band1 * vec3(138.0, 126.0, 160.0)
+              + band2 * vec3(55.0, 48.0, 71.0)
+              + band3 * vec3(49.0, 42.0, 69.0)
+              + specWet * vec3(93.0, 86.0, 110.0)
+              + specBack * vec3(59.0, 52.0, 77.0);
+            vec3 lightCol = lightBody * ao
+              + fres * vec3(57.0, 46.0, 81.0)
+              + rimSharp * vec3(68.0, 57.0, 93.0)
+              + specSharp * vec3(248.0, 245.0, 255.0);
 
             vec3 col = clamp(mix(darkCol, lightCol, uLight) / 255.0, 0.0, 1.0);
             gl_FragColor = vec4(col * alpha, alpha);
@@ -1195,11 +1193,8 @@ precision mediump float;
         const locs = {
           time: gl.getUniformLocation(prog, "uTime"),
           light: gl.getUniformLocation(prog, "uLight"),
-          b1: gl.getUniformLocation(prog, "uB1"),
-          b2: gl.getUniformLocation(prog, "uB2"),
-          b3: gl.getUniformLocation(prog, "uB3"),
-          b4: gl.getUniformLocation(prog, "uB4"),
-          rot: gl.getUniformLocation(prog, "uRot")
+          rot: gl.getUniformLocation(prog, "uRot"),
+          tilt: gl.getUniformLocation(prog, "uTilt")
         };
 
         return {
@@ -1209,11 +1204,8 @@ precision mediump float;
             gl.clear(gl.COLOR_BUFFER_BIT);
             gl.uniform1f(locs.time, t);
             gl.uniform1f(locs.light, lightTheme ? 1 : 0);
-            gl.uniform3f(locs.b1, .29 * Math.sin(t * .92 + .4), .27 * Math.cos(t * .78 - .3), .26 * Math.sin(t * .66 + 1.1));
-            gl.uniform3f(locs.b2, -.28 * Math.cos(t * .84 + 1.7), .29 * Math.sin(t * 1.05 + .6), -.25 * Math.cos(t * .72 - .8));
-            gl.uniform3f(locs.b3, .27 * Math.sin(t * 1.12 - 1.9), -.28 * Math.sin(t * .88 + 2.2), .28 * Math.cos(t * .96 + .2));
-            gl.uniform3f(locs.b4, -.26 * Math.sin(t * .74 + 3.1), -.26 * Math.cos(t * 1.18 - 1.4), -.27 * Math.sin(t * .82 - 2.3));
             gl.uniform2f(locs.rot, Math.cos(t * .28), Math.sin(t * .28));
+            gl.uniform2f(locs.tilt, Math.cos(t * .19), Math.sin(t * .19));
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
           }
         };
@@ -1228,8 +1220,8 @@ precision mediump float;
         const image = art.createImageData(size, size);
         const data = image.data;
         const half = size / 2;
-        const invR = 1.08 / half;
-        const RMAX2 = 1.1236;
+        const invR = 1.06 / half;
+        const RMAX2 = 1.0816;
         const pixList = [], dxList = [], dyList = [], z0List = [];
         for (let y = 0; y < size; y++) {
           const dy = (y + .5 - half) * invR;
@@ -1249,43 +1241,38 @@ precision mediump float;
         const dyA = new Float32Array(dyList);
         const z0A = new Float32Array(z0List);
         const count = pixIdx.length;
-        const smin = (a, b, k) => {
-          const h = Math.max(k - Math.abs(a - b), 0) / k;
-          return Math.min(a, b) - h * h * k * .25;
-        };
-        let b1x, b1y, b1z, b2x, b2y, b2z, b3x, b3y, b3z, b4x, b4y, b4z, cRot, sRot, tVal;
+        let cRot, sRot, cTilt, sTilt, tVal;
         function sdf(x, y, z) {
-          let d = Math.hypot(x, y, z) - .61;
-          d = smin(d, Math.hypot(x - b1x, y - b1y, z - b1z) - .42, .35);
-          d = smin(d, Math.hypot(x - b2x, y - b2y, z - b2z) - .39, .35);
-          d = smin(d, Math.hypot(x - b3x, y - b3y, z - b3z) - .37, .33);
-          d = smin(d, Math.hypot(x - b4x, y - b4y, z - b4z) - .34, .32);
-          const rx = x * cRot - z * sRot, rz = x * sRot + z * cRot;
-          const rip = Math.sin(rx * 4.2 + y * 2.8 - rz * 2.1 + tVal * 1.85) * .044
-            + Math.sin(-rx * 3.1 + y * 4.5 + rz * 3.2 - tVal * 2.25) * .034
-            + Math.sin(rx * 4.0 - y * 3.8 + rz * 5.2 + tVal * 2.75) * .025
-            + Math.sin(-rx * 5.8 + y * 6.1 - rz * 5.0 - tVal * 3.25) * .014;
-          return d - rip;
+          const x1 = x * cRot - z * sRot, z1 = x * sRot + z * cRot;
+          const y2 = y * cTilt - z1 * sTilt, z2 = y * sTilt + z1 * cTilt;
+          const r = Math.hypot(x1, y2, z2);
+          if (r < .0001) return -.75;
+          const inv = 1 / r, ux = x1 * inv, uy = y2 * inv, uz = z2 * inv;
+          const wx = ux + .19 * Math.sin(uy * 2.6 + uz * 2.1 + tVal * .92);
+          const wy = uy + .19 * Math.sin(uz * 2.8 - ux * 2.3 - tVal * .85);
+          const wz = uz + .19 * Math.sin(ux * 2.5 + uy * 2.5 + tVal * 1.02);
+          const d1 = Math.sin(wx * 3.0 + wy * 2.0 - wz * 1.8 + tVal * 1.32) * Math.cos(wy * 2.3 - wz * 2.1 - tVal * .92);
+          const d2 = Math.sin(-wx * 2.3 + wy * 3.4 + wz * 2.5 - tVal * 1.58) * Math.cos(wz * 2.6 + wx * 1.9 + tVal * 1.06);
+          const d3 = Math.sin(wx * 4.1 - wy * 3.1 + wz * 3.6 + tVal * 1.95);
+          const d4 = Math.sin(-wx * 2.0 - wy * 1.7 + wz * 2.2 - tVal * 1.02);
+          return r - (.76 + d1 * .072 + d2 * .062 + d3 * .028 + d4 * .036);
         }
         return {
           canvas,
           update(t, lightTheme) {
             tVal = t;
             cRot = Math.cos(t * .28); sRot = Math.sin(t * .28);
-            b1x = .29 * Math.sin(t * .92 + .4); b1y = .27 * Math.cos(t * .78 - .3); b1z = .26 * Math.sin(t * .66 + 1.1);
-            b2x = -.28 * Math.cos(t * .84 + 1.7); b2y = .29 * Math.sin(t * 1.05 + .6); b2z = -.25 * Math.cos(t * .72 - .8);
-            b3x = .27 * Math.sin(t * 1.12 - 1.9); b3y = -.28 * Math.sin(t * .88 + 2.2); b3z = .28 * Math.cos(t * .96 + .2);
-            b4x = -.26 * Math.sin(t * .74 + 3.1); b4y = -.26 * Math.cos(t * 1.18 - 1.4); b4z = -.27 * Math.sin(t * .82 - 2.3);
-            const eps = .015, aaWidth = .024;
+            cTilt = Math.cos(t * .19); sTilt = Math.sin(t * .19);
+            const eps = .014, aaWidth = .024;
             for (let i = 0; i < count; i++) {
               const p = pixIdx[i];
               const dx = dxA[i], dy = dyA[i], zStart = z0A[i];
               let z = zStart, hit = false, minD = 9, bestZ = z;
-              for (let step = 0; step < 24; step++) {
+              for (let step = 0; step < 26; step++) {
                 const d = sdf(dx, dy, z);
                 if (d < minD) { minD = d; bestZ = z; }
-                if (d < .0025) { hit = true; break; }
-                z -= d * .58;
+                if (d < .0024) { hit = true; break; }
+                z -= d * .48;
                 if (z < -zStart) break;
               }
               if (!hit && minD >= aaWidth) { data[p + 3] = 0; continue; }
@@ -1294,27 +1281,21 @@ precision mediump float;
               const d0 = sdf(dx + eps, dy - eps, z - eps), d1 = sdf(dx - eps, dy - eps, z + eps);
               const d2 = sdf(dx - eps, dy + eps, z - eps), d3 = sdf(dx + eps, dy + eps, z + eps);
               let nx = d0 - d1 - d2 + d3, ny = -d0 - d1 + d2 + d3, nz = -d0 + d1 - d2 + d3;
-              let inv = 1 / (Math.hypot(nx, ny, nz) || 1);
-              nx *= inv; ny *= inv; nz *= inv;
-              const rx = dx * cRot - z * sRot, rz = dx * sRot + z * cRot;
-              const c1 = Math.cos(rx * 7.8 + dy * 5.2 - rz * 4.4 + t * 3.1);
-              const c2 = Math.cos(-rx * 6.4 + dy * 8.2 + rz * 5.8 - t * 3.6);
-              const rpx = c1 * .085 - c2 * .065, rpy = c1 * .055 + c2 * .080, rpz = -c1 * .045 + c2 * .055;
-              const dotRP = rpx * nx + rpy * ny + rpz * nz;
-              nx += rpx - dotRP * nx; ny += rpy - dotRP * ny; nz += rpz - dotRP * nz;
-              inv = 1 / (Math.hypot(nx, ny, nz) || 1);
+              const inv = 1 / (Math.hypot(nx, ny, nz) || 1);
               nx *= inv; ny *= inv; nz *= inv;
               const ndv = Math.max(0, nz);
-              const fres = Math.pow(1 - ndv, 2.7), rimSharp = Math.pow(1 - ndv, 4.7);
+              const fres = Math.pow(1 - ndv, 2.65), rimSharp = Math.pow(1 - ndv, 5.2);
               const refX = 2 * ndv * nx, refY = 2 * ndv * ny;
-              const ribbon1 = Math.pow(Math.max(0, 1 - Math.abs(refY * .86 + refX * .52 + .58) * 3.4), 3.6);
-              const ribbon2 = Math.pow(Math.max(0, 1 - Math.abs(refY - .16 * Math.sin(refX * 2.2 + t * .55)) * 4.4), 3.2);
-              const nh1 = Math.max(0, nx * -.35 + ny * -.40 + nz * .847);
-              const specSharp = Math.pow(nh1, 84), specWet = Math.pow(nh1, 19);
-              const lobe = Math.max(0, Math.min(1, (Math.hypot(dx, dy, z) - .65) / .26));
-              const R = (lightTheme ? 12 : 5) + lobe * 24 + fres * 88 + rimSharp * 96 + ribbon1 * 140 + ribbon2 * 60 + specWet * 90 + specSharp * 246;
-              const G = (lightTheme ? 9 : 3) + lobe * 16 + fres * 60 + rimSharp * 72 + ribbon1 * 108 + ribbon2 * 44 + specWet * 72 + specSharp * 240;
-              const B = (lightTheme ? 20 : 10) + lobe * 42 + fres * 134 + rimSharp * 140 + ribbon1 * 184 + ribbon2 * 94 + specWet * 128 + specSharp * 255;
+              const skyTop = Math.pow(Math.max(0, -refY * .78 - refX * .45 + .25), 2.4);
+              const band1 = Math.pow(Math.max(0, 1 - Math.abs(refY * .84 + refX * .54 + .56) * 3.1), 3.4);
+              const band2 = Math.pow(Math.max(0, 1 - Math.abs(refY - .14 * Math.sin(refX * 2.6 + t * .5)) * 4.2), 3.2);
+              const nh1 = Math.max(0, nx * -.34 + ny * -.44 + nz * .831);
+              const specSharp = Math.pow(nh1, 96), specWet = Math.pow(nh1, 18);
+              const ao = Math.max(.26, Math.min(1, (Math.hypot(dx, dy, z) - .58) / .25));
+              const base = lightTheme ? 15 : 7;
+              const R = (base + skyTop * 64 + band1 * 132 + band2 * 53 + specWet * 86) * ao + fres * 68 + rimSharp * 92 + specSharp * 246;
+              const G = (base - 2 + skyTop * 57 + band1 * 120 + band2 * 46 + specWet * 78) * ao + fres * 55 + rimSharp * 80 + specSharp * 241;
+              const B = (base + 4 + skyTop * 79 + band1 * 154 + band2 * 69 + specWet * 102) * ao + fres * 92 + rimSharp * 122 + specSharp * 255;
               data[p] = R > 255 ? 255 : R;
               data[p + 1] = G > 255 ? 255 : G;
               data[p + 2] = B > 255 ? 255 : B;
@@ -1337,16 +1318,16 @@ precision mediump float;
             lastTime = time;
             lastTheme = lightTheme;
           }
-          const auraR = radius * 1.48;
+          const auraR = radius * 1.45;
           const aura = targetCtx.createRadialGradient(0, 0, radius * .35, 0, 0, auraR);
           if (!lightTheme) {
-            aura.addColorStop(0, "rgb(138 106 206 / .24)");
-            aura.addColorStop(.52, "rgb(92 66 158 / .10)");
-            aura.addColorStop(1, "rgb(64 46 122 / 0)");
+            aura.addColorStop(0, "rgb(132 116 186 / .18)");
+            aura.addColorStop(.55, "rgb(92 80 142 / .07)");
+            aura.addColorStop(1, "rgb(64 56 108 / 0)");
           } else {
-            aura.addColorStop(0, "rgb(114 88 182 / .16)");
-            aura.addColorStop(.55, "rgb(122 98 188 / .06)");
-            aura.addColorStop(1, "rgb(122 98 188 / 0)");
+            aura.addColorStop(0, "rgb(96 86 142 / .13)");
+            aura.addColorStop(.55, "rgb(106 96 152 / .05)");
+            aura.addColorStop(1, "rgb(106 96 152 / 0)");
           }
           targetCtx.globalAlpha = 1;
           targetCtx.fillStyle = aura;
@@ -1354,7 +1335,7 @@ precision mediump float;
           targetCtx.arc(0, 0, auraR, 0, tau);
           targetCtx.fill();
 
-          const drawR = radius * 1.08;
+          const drawR = radius * 1.06;
           targetCtx.imageSmoothingEnabled = true;
           targetCtx.drawImage(engine.canvas, -drawR, -drawR, drawR * 2, drawR * 2);
         }
@@ -1373,7 +1354,7 @@ precision mediump float;
       const motionButton = document.getElementById("motionSwitch");
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
       const horizontalStretch = 1.0506;
-      const meshScale = .731025;
+      const meshScale = .6579225;
       const smallGuide = { rx: 1.60, ry: .68, tilt: Math.atan(-.33404 * horizontalStretch) };
       const tracerTrack = { rx: 2.17, ry: .59, tilt: .32, heightStretch: 1.155 };
       const tracerComet = { speed: .12, phase: 4.95, tailSteps: 15, tailStep: .022 };
@@ -1649,7 +1630,7 @@ precision mediump float;
         };
         const isLight = orbitArt?.theme === "light";
         strokeTorusHalf(farBack, farFront);
-        liquidCore.draw(ctx, scale * .2205, motionTime * .96, isLight);
+        liquidCore.draw(ctx, scale * .19845, motionTime * .96, isLight);
         strokeTorusHalf(nearBack, nearFront);
         drawWovenLayer(wovenLights, view, true);
 
