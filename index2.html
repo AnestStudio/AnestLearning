@@ -36,7 +36,6 @@
       --canvas: #090a10;
       --raised: #181b28;
       --hover: #202437;
-      --glass: rgb(17 19 30 / .84);
       --sheen: rgb(228 232 255 / .07);
       --ink: #f0f1f8;
       --ink-2: #b9bed2;
@@ -44,8 +43,6 @@
       --rule: #2b3042;
       --rule-2: #565f7b;
       --accent: #afa5ff;
-      --accent-solid: #5f51d9;
-      --accent-hover: #6b5de0;
       --mesh-start: #8979df;
       --mesh-highlight: #e6deff;
       --plot-halo: rgb(110 81 213 / .26);
@@ -55,23 +52,25 @@
       --planet-cube: #d0b1ff;
       --planet-octahedron: #91e6d8;
       --planet-ringed: #f4b1e5;
-      --satellite-bg: #11101e;
-      --satellite-active: #1d1932;
-      --satellite-shadow: 0 3px 9px rgb(0 0 0 / .32);
+      --satellite-bg: rgb(14 9 32 / .82);
+      --satellite-border: rgb(202 178 255 / .38);
+      --satellite-active: linear-gradient(135deg, rgb(134 76 248 / .92), rgb(82 38 190 / .94));
+      --satellite-shadow: 0 6px 18px -6px rgb(4 2 14 / .78);
       --star-blue: 90 191 255;
       --star-violet: 162 128 255;
       --star-gold: 255 198 95;
       --star-ice: 224 239 255;
-      --card-bg: linear-gradient(150deg, #1c1731, #11121e 66%);
-      --card-shadow: 0 20px 55px rgb(0 0 0 / .55);
-      --portrait-grid: rgb(178 166 240 / .10);
-      --portrait-fill: radial-gradient(circle, #27203d, #100e1c 76%);
+      --card-bg: linear-gradient(155deg, rgb(28 18 62 / .8), rgb(12 8 30 / .9) 50%, rgb(20 12 46 / .8));
+      --card-rim: linear-gradient(135deg, rgb(255 255 255 / .58), rgb(196 164 255 / .18) 25%, transparent 50%, rgb(196 164 255 / .24) 75%, rgb(255 255 255 / .68));
+      --card-shadow: 0 20px 52px -18px rgb(4 1 16 / .92), 0 0 34px -8px rgb(146 96 255 / .36);
+      --portrait-fill: radial-gradient(circle at 30% 28%, #100c28, #060412 58%, #04030b);
+      --portrait-border: rgb(206 188 255 / .32);
+      --dest-link-ink: #cbb8ff;
+      --dest-link-hover: #fff;
       --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
       --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      --gutter: clamp(14px, 2.3vw, 36px);
-      --top-gap: max(12px, env(safe-area-inset-top));
-      --top-height: 66px;
-      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 28px -20px rgb(0 0 0 / .8);
+      --controls-top: max(12px, env(safe-area-inset-top));
+      --control-size: 40px;
       font-family: var(--sans);
       -webkit-text-size-adjust: 100%;
     }
@@ -80,7 +79,6 @@
       --canvas: #f1f3fb;
       --raised: #f6f7fd;
       --hover: #ecedfa;
-      --glass: rgb(251 251 255 / .88);
       --sheen: rgb(255 255 255 / .85);
       --ink: #1c2035;
       --ink-2: #424b66;
@@ -88,8 +86,6 @@
       --rule: #dbe0f0;
       --rule-2: #8b94b1;
       --accent: #4c3caa;
-      --accent-solid: #5645ce;
-      --accent-hover: #4837b7;
       --mesh-start: #7562cc;
       --mesh-highlight: #35288e;
       --plot-halo: rgb(155 131 234 / .24);
@@ -100,18 +96,21 @@
       --planet-octahedron: #09675d;
       --planet-ringed: #923872;
       --satellite-bg: #fafaff;
-      --satellite-active: #eee9ff;
+      --satellite-border: var(--rule-2);
+      --satellite-active: linear-gradient(135deg, #f2edff, #e6dcff);
       --satellite-shadow: 0 3px 9px rgb(43 44 86 / .14);
       --satellite-halo-opacity: .62;
       --star-blue: 33 132 196;
       --star-violet: 117 69 198;
       --star-gold: 181 119 23;
       --star-ice: 110 127 150;
-      --card-bg: linear-gradient(150deg, #f1edff, white 66%);
-      --card-shadow: 0 20px 55px rgb(48 45 108 / .22);
-      --portrait-grid: rgb(91 75 168 / .14);
-      --portrait-fill: radial-gradient(circle, #ded7fa, #f7f6fc 76%);
-      --shadow: 0 1px 0 var(--sheen) inset, 0 12px 30px -22px rgb(40 49 100 / .28);
+      --card-bg: linear-gradient(155deg, rgb(248 244 255 / .92), rgb(255 255 255 / .94) 55%, rgb(239 235 253 / .88));
+      --card-rim: linear-gradient(135deg, rgb(110 85 177 / .47), rgb(154 128 219 / .18) 45%, rgb(110 85 177 / .51));
+      --card-shadow: 0 20px 52px -18px rgb(48 45 108 / .38), 0 0 34px -8px rgb(137 109 223 / .24);
+      --portrait-fill: radial-gradient(circle at 30% 28%, #f8f4ff, #ded7fa 70%, #d3caef);
+      --portrait-border: #cfc3eb;
+      --dest-link-ink: #5540a7;
+      --dest-link-hover: #35288e;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -141,51 +140,18 @@
       white-space: nowrap;
     }
 
-    .masthead {
-      position: sticky;
-      top: var(--top-gap);
+    .controls {
+      position: fixed;
+      top: var(--controls-top);
+      right: max(12px, env(safe-area-inset-right));
       z-index: 20;
-      width: min(1480px, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
-      min-height: var(--top-height);
-      margin: var(--top-gap) auto 0;
-      padding: 12px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      border: 1px solid var(--rule);
-      border-radius: 16px;
-      background: linear-gradient(var(--sheen), transparent 80%), var(--glass);
-      box-shadow: var(--shadow);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      backdrop-filter: blur(18px) saturate(150%);
-    }
-    .controls, .brand { display: flex; align-items: center; flex: none; }
-    .brand {
       gap: 8px;
-      color: var(--accent);
-      font-size: 30px;
-      font-weight: 600;
     }
-    .brand-mark {
-      position: relative;
-      width: 48px;
-      height: 32px;
-      color: var(--accent);
-      background: radial-gradient(circle, currentColor 0 2.5px, transparent 3px);
-    }
-    .brand-mark::before, .brand-mark::after {
-      content: "";
-      position: absolute;
-      inset: 7px 0;
-      border: 2px solid currentColor;
-      border-radius: 50%;
-      transform: rotate(-38deg);
-    }
-    .brand-mark::after { transform: rotate(38deg); }
-    .controls { margin-inline-start: auto; gap: 8px; }
     .control {
-      width: 40px;
-      height: 40px;
+      width: var(--control-size);
+      height: var(--control-size);
       padding: 0;
       display: grid;
       place-items: center;
@@ -214,7 +180,7 @@
       position: relative;
       flex: 1;
       min-height: 316px;
-      padding: 12px var(--plot-inset) max(12px, env(safe-area-inset-bottom));
+      padding: calc(var(--controls-top) + var(--control-size) + 8px) var(--plot-inset) max(12px, env(safe-area-inset-bottom));
       isolation: isolate;
     }
     .plot::before {
@@ -240,10 +206,10 @@
     }
 
     .exam-satellite {
-      --satellite-marker-size: 42px;
-      --satellite-ring: rgb(var(--satellite-rgb) / .94);
-      --satellite-reticle: rgb(var(--satellite-rgb) / .58);
-      --satellite-glow: rgb(var(--satellite-rgb) / .68);
+      --satellite-marker-size: 56px;
+      --satellite-tint: var(--exam-tint);
+      --satellite-light: rgb(var(--exam-rgb) / .82);
+      --satellite-bloom: rgb(var(--exam-bloom) / .46);
       position: absolute;
       top: 0;
       left: 0;
@@ -254,12 +220,40 @@
       align-content: start;
       gap: 1px;
       width: 74px;
-      height: 65px;
       padding: 0;
       border: 0;
       border-radius: 9px;
       background: transparent;
       translate: -50% calc(-.5 * var(--satellite-marker-size));
+    }
+    .exam-satellite[data-star="blue"] {
+      --exam-rgb: 148 226 255;
+      --exam-bloom: 68 168 255;
+      --exam-tint: #dff5ff;
+      --exam-day: var(--star-blue);
+    }
+    .exam-satellite[data-star="violet"] {
+      --exam-rgb: 244 132 255;
+      --exam-bloom: 174 86 255;
+      --exam-tint: #f6e6ff;
+      --exam-day: var(--star-violet);
+    }
+    .exam-satellite[data-star="gold"] {
+      --exam-rgb: 255 222 118;
+      --exam-bloom: 255 162 54;
+      --exam-tint: #fff3cc;
+      --exam-day: var(--star-gold);
+    }
+    .exam-satellite[data-star="amber"] {
+      --exam-rgb: 255 168 98;
+      --exam-bloom: 255 102 58;
+      --exam-tint: #ffe6d1;
+      --exam-day: 177 86 41;
+    }
+    :root[data-theme="light"] .exam-satellite {
+      --satellite-tint: rgb(var(--exam-day) / .9);
+      --satellite-light: rgb(var(--exam-day) / .48);
+      --satellite-bloom: rgb(var(--exam-day) / .21);
     }
     .exam-satellite::before {
       content: "";
@@ -267,67 +261,123 @@
       z-index: -1;
       top: calc(.5 * var(--satellite-marker-size));
       left: 50%;
-      width: calc(2.25 * var(--satellite-marker-size));
+      width: 72px;
       aspect-ratio: 1;
-      transform: translate(-50%, -50%);
+      translate: -50% -50%;
+      scale: .92;
       pointer-events: none;
-      opacity: var(--satellite-halo-opacity, 1);
-      background: radial-gradient(circle closest-side,
-        rgb(var(--satellite-rgb) / .48),
-        rgb(var(--satellite-rgb) / .31) 37%,
-        rgb(var(--satellite-rgb) / .16) 59%,
-        rgb(var(--satellite-rgb) / .05) 77%,
-        transparent);
+      border-radius: 50%;
+      opacity: calc(.72 * var(--satellite-halo-opacity, 1));
+      background: radial-gradient(circle, var(--satellite-light), var(--satellite-bloom) 36%, transparent 70%);
+      transition: opacity 240ms ease, scale 260ms ease;
     }
     .satellite-marker {
       position: relative;
       width: var(--satellite-marker-size);
       height: var(--satellite-marker-size);
-      border-radius: 50%;
       pointer-events: none;
-      background:
-        radial-gradient(circle closest-side,
-          transparent 41%, var(--satellite-ring) 43% 48%, transparent 50% 75%,
-          var(--satellite-reticle) 77% 79%, transparent 81%),
-        radial-gradient(circle closest-side, var(--satellite-glow), transparent);
+    }
+    .satellite-reticle {
+      display: block;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 60px;
+      height: 60px;
+      translate: -50% -50%;
+      scale: .68;
+      color: var(--satellite-tint);
+      opacity: .54;
+      filter: drop-shadow(0 0 6px var(--satellite-light));
+      animation: satellite-spin 22.5s linear infinite paused;
+      transition: opacity 240ms ease, scale 240ms ease;
+    }
+    .plot[data-motion-running="true"] .satellite-reticle,
+    .plot[data-motion-running="true"] .exam-satellite[aria-expanded="true"]::before {
+      animation-play-state: running;
+    }
+    @keyframes satellite-spin {
+      to { transform: rotate(-1turn); }
+    }
+    @keyframes satellite-pulse {
+      0%, 100% { scale: 1.46; opacity: calc(.78 * var(--satellite-halo-opacity, 1)); }
+      50% { scale: 1.76; opacity: var(--satellite-halo-opacity, 1); }
     }
     .satellite-marker::before,
     .satellite-marker::after {
       content: "";
       position: absolute;
-    }
-    .satellite-marker::before {
-      inset: 1px;
-      background:
-        linear-gradient(var(--satellite-reticle), var(--satellite-reticle)) center / 1px 100% no-repeat,
-        linear-gradient(var(--satellite-reticle), var(--satellite-reticle)) center / 100% 1px no-repeat;
-      mask-image: radial-gradient(circle closest-side, transparent 51%, black 53%);
-    }
-    .satellite-marker::after {
       inset: 0;
-      width: 8px;
-      height: 8px;
       margin: auto;
       border-radius: 50%;
-      background: color-mix(in srgb, white 78%, rgb(var(--satellite-rgb)));
-      box-shadow: 0 0 8px 1px var(--satellite-ring), 0 0 18px 6px var(--satellite-glow);
+      transition: width 220ms ease, height 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+    }
+    .satellite-marker::before {
+      width: 22px;
+      height: 22px;
+      border: 1.5px solid var(--satellite-tint);
+      box-shadow: 0 0 12px var(--satellite-light), inset 0 0 8px var(--satellite-bloom);
+    }
+    .satellite-marker::after {
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      box-shadow: 0 0 8px 2px #fff, 0 0 20px 6px var(--satellite-light), 0 0 36px 12px var(--satellite-bloom);
     }
     .satellite-label {
-      padding: 3px 8px;
-      border: 1px solid var(--rule-2);
+      padding: 4px 10px;
+      border: 1px solid var(--satellite-border);
       border-radius: 999px;
       color: var(--ink);
       background: var(--satellite-bg);
-      font: 600 11px/1.2 var(--mono);
-      letter-spacing: .025em;
+      backdrop-filter: blur(10px);
+      font: 600 12px/1.2 var(--mono);
+      letter-spacing: .03em;
       white-space: nowrap;
       box-shadow: var(--satellite-shadow);
+      transition: border-color 180ms ease, transform 180ms ease;
     }
-    .exam-satellite:is(:hover, :focus-visible, [aria-expanded="true"]) .satellite-marker {
-      filter: drop-shadow(0 0 6px var(--satellite-glow));
+    .exam-satellite:is(:hover, :focus-visible)::before {
+      opacity: calc(.94 * var(--satellite-halo-opacity, 1));
+      scale: 1.22;
     }
-    .exam-satellite:is(:hover, :focus-visible, [aria-expanded="true"]) .satellite-label {
-      border-color: var(--satellite-ring);
+    .exam-satellite:is(:hover, :focus-visible) .satellite-reticle { opacity: .92; }
+    .exam-satellite:is(:hover, :focus-visible) .satellite-marker::before {
+      width: 26px;
+      height: 26px;
+      border-color: #fff;
+    }
+    .exam-satellite:is(:hover, :focus-visible) .satellite-marker::after {
+      width: 12px;
+      height: 12px;
+    }
+    .exam-satellite[aria-expanded="true"]::before {
+      opacity: var(--satellite-halo-opacity, 1);
+      scale: 1.52;
+      animation: satellite-pulse 3s ease-in-out infinite paused;
+    }
+    .exam-satellite[aria-expanded="true"] .satellite-reticle {
+      opacity: 1;
+      scale: 1.04;
+      filter: drop-shadow(0 0 9px var(--satellite-light));
+    }
+    .exam-satellite[aria-expanded="true"] .satellite-marker::before {
+      width: 28px;
+      height: 28px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 18px var(--satellite-light), 0 0 32px var(--satellite-bloom), inset 0 0 12px var(--satellite-bloom);
+    }
+    .exam-satellite[aria-expanded="true"] .satellite-marker::after {
+      width: 13px;
+      height: 13px;
+      box-shadow: 0 0 12px 4px #fff, 0 0 28px 10px var(--satellite-light), 0 0 48px 18px var(--satellite-bloom);
+    }
+    .exam-satellite:hover .satellite-label {
+      border-color: var(--accent);
+      transform: translateY(1px);
+    }
+    .exam-satellite[aria-expanded="true"] .satellite-label {
+      border-color: var(--accent);
       background: var(--satellite-active);
     }
 
@@ -343,122 +393,189 @@
       box-shadow: 0 0 8px var(--planet-ink);
     }
     .destination-card {
+      --card-width: clamp(336px, 26.5vw, 396px);
+      --portrait-size: 115px;
       position: absolute;
       top: 0;
       left: 0;
       z-index: 3;
       display: grid;
-      grid-template-columns: 82px minmax(0, 1fr);
-      gap: 10px 14px;
+      grid-template-columns: var(--portrait-size) minmax(0, 1fr);
+      gap: 15px;
       align-items: center;
-      width: min(346px, calc(100% - 2 * var(--plot-inset)));
+      width: min(var(--card-width), calc(100% - 2 * var(--plot-inset)));
       max-height: calc(100% - 24px);
-      padding: 14px;
+      padding: 16px;
       overflow: auto;
-      border: 1px solid var(--rule-2);
-      border-top-color: var(--planet-ink);
-      border-radius: 14px;
+      border: 1px solid transparent;
+      border-radius: 20px;
       background: var(--card-bg);
       box-shadow: var(--card-shadow), 0 1px 0 var(--sheen) inset;
+      backdrop-filter: blur(22px) saturate(155%);
       color: var(--ink);
+      animation: destination-reveal 240ms ease-out both;
+    }
+    .destination-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1px;
+      border-radius: inherit;
+      background: var(--card-rim);
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    @keyframes destination-reveal { from { opacity: 0; } to { opacity: 1; } }
+
+    .planet-frame {
+      position: relative;
+      width: var(--portrait-size);
+      height: var(--portrait-size);
+      overflow: hidden;
+      border: 1px solid var(--portrait-border);
+      border-radius: 14px;
+      background: var(--portrait-fill);
+      box-shadow: 0 0 26px -6px var(--planet-ink), inset 0 0 18px rgb(6 3 18 / .35);
+    }
+    .planet-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 26% 24%, rgb(255 255 255 / .20), transparent 44%);
     }
     .planet-portrait {
       display: block;
       width: 100%;
-      height: auto;
-      border: 1px solid var(--rule);
-      border-radius: 8px;
-      background:
-        linear-gradient(90deg, var(--portrait-grid) 1px, transparent 1px) center / 12px 12px,
-        linear-gradient(var(--portrait-grid) 1px, transparent 1px) center / 12px 12px,
-        var(--portrait-fill);
+      height: 100%;
+      animation: portrait-spin 31.3s linear infinite paused;
     }
-    .dest-body { min-width: 0; }
+    .planet-orbit-glint {
+      position: absolute;
+      inset: 6px;
+      pointer-events: none;
+      animation: portrait-spin 9.5s linear infinite paused;
+    }
+    .planet-orbit-glint::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      translate: -50% 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 8px 2px var(--planet-ink);
+    }
+    .plot[data-motion-running="true"] :is(.planet-portrait, .planet-orbit-glint) {
+      animation-play-state: running;
+    }
+    @keyframes portrait-spin { to { transform: rotate(1turn); } }
+
+    .dest-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .dest-title {
+      padding-inline-end: 24px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -.015em;
+    }
+    .dest-name { color: var(--ink-2); font-size: 12px; line-height: 1.4; }
     .dest-meta {
       display: flex;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 2px 8px;
-      padding-inline-end: 26px;
-      color: var(--planet-ink);
-      font: 500 10px/1.35 var(--mono);
+      gap: 3px 7px;
+      margin-top: 2px;
+      color: var(--accent);
+      font: 600 11px/1.2 var(--mono);
+      letter-spacing: .06em;
+      text-transform: uppercase;
     }
     .dest-meta span { white-space: nowrap; }
-    .dest-title { margin-top: 4px; font-size: 21px; line-height: 1.15; }
-    .dest-name { margin-top: 3px; color: var(--ink-2); font-size: 13px; line-height: 1.4; }
-    .dest-level { margin-top: 3px; color: var(--ink-3); font-size: 11px; line-height: 1.3; }
-    .dest-cta {
-      grid-column: 2;
-      display: grid;
-      place-items: center;
-      min-height: 40px;
-      padding: 6px 12px;
-      border: 1px solid var(--rule-2);
-      border-radius: 8px;
-      color: white;
-      background: var(--accent-solid);
-      font-size: 13px;
-      font-weight: 600;
+    .dest-meta .dot-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: .65;
     }
-    .dest-cta:hover { background: var(--accent-hover); }
+    .dest-cta {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 26px;
+      padding: 2px 0;
+      color: var(--dest-link-ink);
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 160ms ease, text-shadow 180ms ease;
+    }
+    .dest-cta:hover { color: var(--dest-link-hover); text-shadow: 0 0 14px rgb(196 152 255 / .56); }
+    .dest-cta svg { flex: none; transition: transform 160ms ease; }
+    .dest-cta:hover svg { transform: translateX(3px); }
     .dest-close {
       position: absolute;
-      top: 4px;
-      right: 4px;
+      top: 6px;
+      right: 6px;
       display: grid;
       place-items: center;
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       padding: 0;
-      border: 0;
-      border-radius: 7px;
-      color: var(--ink-2);
+      border: 1px solid transparent;
+      border-radius: 50%;
+      color: var(--ink-3);
       background: transparent;
-      font-size: 22px;
-      line-height: 1;
+      transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
     }
-    .dest-close:hover { color: var(--ink); background: var(--hover); }
+    .dest-close:hover { color: var(--ink); background: rgb(164 134 255 / .16); border-color: var(--portrait-border); }
 
-    @media (max-width: 640px) {
-      :root {
-        --gutter: 12px;
-        --top-gap: max(8px, env(safe-area-inset-top));
-        --top-height: 58px;
-      }
-      .masthead { gap: 8px; padding: 8px; }
-      .brand { gap: 6px; }
-      .controls { gap: 4px; }
-    }
-    @media (max-width: 420px) {
-      .destination-card { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 10px; padding: 12px; }
+    @media (max-width: 1080px) {
+      .destination-card { --card-width: clamp(290px, 32vw, 340px); --portrait-size: 86px; gap: 13px; }
       .dest-title { font-size: 19px; }
+      .dest-meta { gap: 3px 5px; font-size: 10px; letter-spacing: .035em; }
+    }
+    @media (max-width: 640px) {
+      .destination-card { --card-width: 340px; --portrait-size: 78px; gap: 12px; padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .exam-satellite::before, .satellite-reticle, .satellite-marker::before,
+      .satellite-marker::after, .satellite-label, .dest-cta, .dest-cta svg, .dest-close { transition: none; }
+      .destination-card, .planet-portrait, .planet-orbit-glint { animation: none; }
+      .dest-cta:hover svg { transform: none; }
     }
     @media (forced-colors: active) {
-      .plot::before, .field-canvas, .destination-leader, .planet-portrait, .exam-satellite::before { display: none; }
-      .satellite-marker { background: none; border: 1px solid ButtonText; }
-      .satellite-marker::before { display: none; }
+      .plot::before, .field-canvas, .destination-leader, .planet-frame,
+      .destination-card::before, .exam-satellite::before { display: none; }
+      .satellite-reticle { color: ButtonText; filter: none; }
+      .satellite-marker::before { border-color: ButtonText; box-shadow: none; }
       .satellite-marker::after { background: ButtonText; box-shadow: none; }
       .destination-card { grid-template-columns: 1fr; }
-      .dest-cta { grid-column: 1; }
+      .dest-cta { color: LinkText; }
       .control, .satellite-label, .destination-card, .dest-cta { border-color: ButtonText; }
       .exam-satellite[aria-expanded="true"] .satellite-label { outline: 2px solid Highlight; }
     }
   </style>
 </head>
 
-<body id="top">
-  <header class="masthead">
-    <a class="brand" href="#top" aria-label="ANEST — back to top">
-      <span class="brand-mark" aria-hidden="true"></span>
-    </a>
-    <div class="controls">
-      <button class="control" type="button" id="motionSwitch" hidden aria-label="Pause motion">
-        <span class="motion-symbol" aria-hidden="true"></span>
-      </button>
-      <button class="control" type="button" id="themeSwitch" hidden aria-label="Switch to light theme">
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg>
-      </button>
-    </div>
-  </header>
+<body>
+  <div class="controls" role="group" aria-label="Display controls">
+    <button class="control" type="button" id="motionSwitch" hidden aria-label="Pause motion">
+      <span class="motion-symbol" aria-hidden="true"></span>
+    </button>
+    <button class="control" type="button" id="themeSwitch" hidden aria-label="Switch to light theme">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor"/></svg>
+    </button>
+  </div>
 
   <main class="plot" id="plot" aria-labelledby="title">
     <h1 class="sr-only" id="title">Practice Exams</h1>
@@ -466,15 +583,26 @@
     <div class="destination-leader" id="destinationLeader" aria-hidden="true" hidden></div>
 
     <section class="destination-card" id="destinationCard" aria-labelledby="destCode" hidden>
-      <canvas class="planet-portrait" id="planetPortrait" width="192" height="192" aria-hidden="true"></canvas>
+      <div class="planet-frame" aria-hidden="true">
+        <canvas class="planet-portrait" id="planetPortrait" width="192" height="192"></canvas>
+        <div class="planet-orbit-glint"></div>
+      </div>
       <div class="dest-body">
-        <p class="dest-meta"><span id="destVendor"></span><span id="destQuestions"></span></p>
         <h2 class="dest-title" id="destCode"></h2>
         <p class="dest-name" id="destName"></p>
-        <p class="dest-level" id="destLevel"></p>
+        <p class="dest-meta">
+          <span id="destVendor"></span>
+          <span class="dot-sep" aria-hidden="true"></span>
+          <span id="destQuestions"></span>
+        </p>
+        <a class="dest-cta" id="destLink" aria-labelledby="destLink destCode">
+          <span>Start Practice</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+        </a>
       </div>
-      <a class="dest-cta" id="destLink" aria-labelledby="destLink destCode">Start Practice</a>
-      <button class="dest-close" id="destClose" type="button" aria-label="Close exam details"><span aria-hidden="true">×</span></button>
+      <button class="dest-close" id="destClose" type="button" aria-label="Close exam details" title="Close">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
     </section>
   </main>
 
@@ -487,7 +615,7 @@
       { id: "GH-600", vendor: "Microsoft", name: "Developing in Agentic AI Systems", questions: 98,
         level: "Intermediate", shape: "octahedron", star: "gold" },
       { id: "AB-620", vendor: "Microsoft", name: "Designing and Building Integrated AI Agent Solutions in Copilot Studio",
-        questions: 111, level: "Associate", shape: "ringed", star: "ice" }
+        questions: 111, level: "Associate", shape: "ringed", star: "amber" }
     ];
 
     const tau = 2 * Math.PI;
@@ -666,8 +794,11 @@
       const motionButton = document.getElementById("motionSwitch");
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
       const horizontalStretch = 1.0506;
+      const meshScale = .855;
       const smallGuide = { rx: 1.60, ry: .89, tilt: -.29 };
-      const tracerTrack = { rx: 2.01, ry: .55, tilt: .32 };
+      const tracerTrack = { rx: 2.17, ry: .59, tilt: .32 };
+      const tracerGlowRadius = 6;
+      const tracerExtentX = Math.hypot(tracerTrack.rx * Math.cos(tracerTrack.tilt), tracerTrack.ry * Math.sin(tracerTrack.tilt));
       const examTrack = { rx: 1.94, ry: 1.02, tilt: -.15 };
       const goldOrbit = { speed: .16 };
       const wovenOrbits = [
@@ -677,10 +808,10 @@
       ];
       const orbitLights = [
         { orbit: 0, kind: "flare", tone: "gold", phase: .64, size: 29 },
-        { orbit: 0, kind: "bead", tone: "gold", phase: 2.96, size: 11, trail: .45 },
-        { orbit: 1, kind: "flare", tone: "ice", phase: 2.62, size: 23 },
+        { orbit: 0, kind: "bead", tone: "gold", phase: 2.96, size: 13, trail: .45 },
+        { orbit: 1, kind: "flare", tone: "ice", phase: 2.62, size: 23, speedFactor: .85 },
         { orbit: 1, kind: "bead", tone: "blue", phase: 5.95, size: 9 },
-        { orbit: 2, kind: "flare", tone: "violet", phase: 1.95, size: 19 },
+        { orbit: 2, kind: "flare", tone: "violet", phase: 1.95, size: 19, speedFactor: .85 },
         { orbit: 2, kind: "bead", tone: "violet", phase: 5.32, size: 13 }
       ];
       const starDust = Array.from({ length: 26 }, (_, index) => {
@@ -697,7 +828,7 @@
       ];
 
       let width, height, cx, cy, inset, markerSize, cardSize;
-      let scale, pixelRatio;
+      let scale, pixelRatio, fittedTracerTrack;
       let meshInk, trackInk, nodeInk, trackPaths, goldOrbitPath, orbitArt;
       let selected = null, hovered = null, cardSide = null, touchSelection = false;
       let motionTime = 0, orbitTime = 0, lastFrame = null, frame = 0, paused = false;
@@ -715,7 +846,7 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "exam-satellite";
-        button.style.setProperty("--satellite-rgb", "var(--star-" + exam.star + ")");
+        button.dataset.star = exam.star;
         button.setAttribute("aria-label", exam.id + ": " + exam.name);
         button.setAttribute("aria-controls", card.id);
         button.setAttribute("aria-expanded", "false");
@@ -723,6 +854,16 @@
         const marker = document.createElement("span");
         marker.className = "satellite-marker";
         marker.setAttribute("aria-hidden", "true");
+        marker.innerHTML = `
+          <svg class="satellite-reticle" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round">
+            <circle cx="32" cy="32" r="25" stroke-width="1" stroke-opacity="0.82"/>
+            <circle cx="32" cy="32" r="21" stroke-width="0.9" stroke-dasharray="2.4 3.4" stroke-opacity="0.72"/>
+            <path d="M32 2v9M32 53v9M2 32h9M53 32h9" stroke-width="1.15" stroke-opacity="0.9"/>
+          </svg>
+        `;
+        const reticle = marker.firstElementChild;
+        reticle.style.animationDelay = (-index * 1.5) + "s";
+        reticle.style.animationDirection = index % 2 === 0 ? "normal" : "reverse";
         const label = document.createElement("span");
         label.className = "satellite-label";
         label.textContent = exam.id;
@@ -873,7 +1014,7 @@
 
         const wovenLights = orbitLights.map(light => {
           const orbit = wovenOrbits[light.orbit];
-          const angle = motionTime * orbit.speed + light.phase;
+          const angle = motionTime * orbit.speed * (light.speedFactor ?? 1) + light.phase;
           const point = projectOrbitPoint(orbit, angle, view, {});
           return { light, angle, point };
         });
@@ -885,6 +1026,8 @@
           for (let i = 0; i < curve.length; i++) {
             const p = curve[i];
             projectFieldPoint(p, view, point);
+            point.x *= meshScale;
+            point.y *= meshScale;
             const normalZ = (yawSin * p.nx + yawCos * p.ny) * pitchSin + p.nz * pitchCos;
             const path = normalZ > 0 ? front : back;
             if (i > 0) {
@@ -911,9 +1054,9 @@
         // Keep the original two smaller, decorative tracers on their own orbit.
         ctx.fillStyle = nodeInk;
         for (const offset of [0, Math.PI]) {
-          const { x, y } = orbitPoint(tracerTrack, motionTime * .17 + offset + .45);
+          const { x, y } = orbitPoint(fittedTracerTrack, motionTime * .17 + offset + .45);
           ctx.globalAlpha = .15;
-          ctx.beginPath(); ctx.arc(x, y, 6, 0, tau); ctx.fill();
+          ctx.beginPath(); ctx.arc(x, y, tracerGlowRadius, 0, tau); ctx.fill();
           ctx.globalAlpha = 1;
           ctx.beginPath(); ctx.arc(x, y, 2.4, 0, tau); ctx.fill();
         }
@@ -984,8 +1127,7 @@
         document.getElementById("destCode").textContent = exam.id;
         document.getElementById("destVendor").textContent = exam.vendor;
         document.getElementById("destQuestions").textContent = exam.questions + " questions";
-        document.getElementById("destName").textContent = exam.name;
-        document.getElementById("destLevel").textContent = exam.level;
+        document.getElementById("destName").textContent = exam.name + " · " + exam.level;
         destLink.href = "./" + exam.id + ".html";
         const ink = "var(--planet-" + exam.shape + ")";
         card.style.setProperty("--planet-ink", ink);
@@ -1025,10 +1167,11 @@
           }
           orbitArt = { theme, inks };
         }
-        const radiusX = scale * examTrack.rx * horizontalStretch;
+        const radiusX = scale * meshScale * examTrack.rx * horizontalStretch;
+        const radiusY = scale * meshScale * .54;
         trackInk = style.getPropertyValue("--rule-2").trim();
         nodeInk = style.getPropertyValue("--mesh-highlight").trim();
-        meshInk = ctx.createLinearGradient(-radiusX, -scale * .54, radiusX, scale * .54);
+        meshInk = ctx.createLinearGradient(-radiusX, -radiusY, radiusX, radiusY);
         meshInk.addColorStop(0, style.getPropertyValue("--mesh-start").trim());
         meshInk.addColorStop(.5, style.getPropertyValue("--accent").trim());
         meshInk.addColorStop(1, nodeInk);
@@ -1054,7 +1197,10 @@
           pixelRatio = Math.min(devicePixelRatio || 1, 2);
           canvas.width = Math.round(width * pixelRatio);
           canvas.height = Math.round(height * pixelRatio);
-          trackPaths = { guide: orbitPath(smallGuide, true), tracers: orbitPath(tracerTrack), exams: orbitPath(examTrack) };
+          // Leave room for the tracer glow when the wider ellipse approaches the viewport edge.
+          const tracerFit = Math.min(1, Math.max(1, cx - tracerGlowRadius) / (tracerExtentX * scale * horizontalStretch));
+          fittedTracerTrack = { ...tracerTrack, rx: tracerTrack.rx * tracerFit, ry: tracerTrack.ry * tracerFit };
+          trackPaths = { guide: orbitPath(smallGuide, true), tracers: orbitPath(fittedTracerTrack), exams: orbitPath(examTrack) };
           goldOrbitPath = fitGoldOrbit();
           refreshFieldInk(style);
         }
@@ -1084,7 +1230,9 @@
         const label = paused ? "Resume motion" : "Pause motion";
         motionButton.setAttribute("aria-label", label);
         motionButton.title = label;
-        if (!paused && !reducedMotion.matches && !document.hidden) frame = requestAnimationFrame(animate);
+        const running = !paused && !reducedMotion.matches && !document.hidden;
+        plot.dataset.motionRunning = String(running);
+        if (running) frame = requestAnimationFrame(animate);
       }
 
       holdOnHover(card);
