@@ -248,16 +248,181 @@
       display: none;
     }
 
-    .control:is([aria-pressed="true"], [data-paused="true"]) {
+    .control:is([aria-pressed="true"], [aria-expanded="true"], [data-paused="true"]) {
       color: var(--control-active-ink);
       background: var(--control-active-bg);
       border-color: var(--rule);
     }
 
-    .control:is([aria-pressed="true"], [data-paused="true"]):hover {
+    .control:is([aria-pressed="true"], [aria-expanded="true"], [data-paused="true"]):hover {
       color: var(--control-active-ink);
       background: var(--control-active-hover);
       border-color: var(--rule);
+    }
+
+    .speed-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 24px));
+      padding: 12px 16px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: var(--raised);
+      box-shadow: 0 14px 36px -12px rgb(4 4 18 / .55);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: destination-reveal 160ms ease-out both;
+    }
+
+    :root[data-theme="light"] .speed-panel {
+      box-shadow: 0 14px 34px -12px rgb(24 28 68 / .20);
+    }
+
+    .speed-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .speed-label {
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .01em;
+    }
+
+    .speed-value {
+      padding: 2px 8px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--control-active-bg);
+      color: var(--control-active-ink);
+      font: 600 11.5px/1.35 var(--mono);
+      transition: background-color 150ms ease;
+    }
+
+    .speed-value:hover {
+      background: var(--control-active-hover);
+    }
+
+    .speed-slider {
+      --speed-p: .210526;
+      --speed-pos: calc(7.5px + var(--speed-p) * (100% - 15px));
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      margin: 5px 0 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) var(--speed-pos), var(--rule) var(--speed-pos));
+      outline: none;
+      cursor: pointer;
+    }
+
+    .speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      box-sizing: border-box;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid var(--raised);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgb(4 4 18 / .45);
+      transition: transform 140ms ease;
+    }
+
+    .speed-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    .speed-slider::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid var(--raised);
+      background: var(--accent);
+      box-shadow: 0 1px 6px rgb(4 4 18 / .45);
+      transition: transform 140ms ease;
+    }
+
+    .speed-presets {
+      position: relative;
+      height: 26px;
+    }
+
+    .speed-preset {
+      position: absolute;
+      top: 6px;
+      left: calc(7.5px + var(--p) * (100% - 15px));
+      transform: translateX(-50%);
+      padding: 2px 5px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-3);
+      font: 600 10.5px/1.3 var(--mono);
+      white-space: nowrap;
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+
+    .speed-preset::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      width: 1px;
+      height: 4px;
+      border-radius: 1px;
+      background: var(--rule-2);
+      opacity: .65;
+      transform: translateX(-50%);
+      pointer-events: none;
+      transition: background-color 140ms ease, opacity 140ms ease;
+    }
+
+    .speed-preset[data-align="end"] {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .speed-preset[data-align="end"]::before {
+      left: auto;
+      right: 7px;
+      transform: none;
+    }
+
+    .speed-preset:hover {
+      color: var(--ink);
+      background: var(--hover);
+    }
+
+    .speed-preset[aria-current="true"] {
+      color: var(--control-active-ink);
+      background: var(--control-active-bg);
+    }
+
+    .speed-preset[aria-current="true"]::before {
+      background: var(--accent);
+      opacity: 1;
+    }
+
+    .speed-preset:focus-visible {
+      outline-width: 2px;
+      outline-offset: 1px;
+    }
+
+    @media (max-width: 420px) {
+      .speed-preset {
+        padding: 2px 3.5px;
+        font-size: 10px;
+      }
     }
 
     .plot {
@@ -327,28 +492,32 @@
       z-index: 23;
     }
 
-    .exam-satellite[data-star="blue"] {
+    .exam-satellite[data-star="blue"],
+    .planet-frame[data-star="blue"] {
       --exam-rgb: 148 226 255;
       --exam-bloom: 68 168 255;
       --exam-tint: #dff5ff;
       --exam-day: var(--star-blue);
     }
 
-    .exam-satellite[data-star="violet"] {
+    .exam-satellite[data-star="violet"],
+    .planet-frame[data-star="violet"] {
       --exam-rgb: 244 132 255;
       --exam-bloom: 174 86 255;
       --exam-tint: #f6e6ff;
       --exam-day: var(--star-violet);
     }
 
-    .exam-satellite[data-star="gold"] {
+    .exam-satellite[data-star="gold"],
+    .planet-frame[data-star="gold"] {
       --exam-rgb: 255 222 118;
       --exam-bloom: 255 162 54;
       --exam-tint: #fff3cc;
       --exam-day: var(--star-gold);
     }
 
-    .exam-satellite[data-star="amber"] {
+    .exam-satellite[data-star="amber"],
+    .planet-frame[data-star="amber"] {
       --exam-rgb: 255 168 98;
       --exam-bloom: 255 102 58;
       --exam-tint: #ffe6d1;
@@ -438,7 +607,7 @@
 
     @keyframes satellite-spin {
       to {
-        transform: rotate(-1turn);
+        transform: rotate(1turn);
       }
     }
 
@@ -639,14 +808,58 @@
 
     .destination-leader {
       position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 24;
-      height: 1px;
+      inset: 0;
+      z-index: 29;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
       pointer-events: none;
-      transform-origin: left center;
-      background: var(--planet-ink);
-      box-shadow: 0 0 8px var(--planet-ink);
+      filter: drop-shadow(0 0 5px var(--planet-ink));
+      animation: destination-reveal 180ms ease-out both;
+    }
+
+    .destination-leader .leader-glow {
+      fill: none;
+      stroke: var(--planet-ink);
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: miter;
+      opacity: .24;
+    }
+
+    .destination-leader .leader-line {
+      fill: none;
+      stroke: var(--planet-ink);
+      stroke-width: 1.25;
+      stroke-linecap: round;
+      stroke-linejoin: miter;
+      opacity: .92;
+    }
+
+    .destination-leader .leader-start {
+      fill: var(--canvas);
+      stroke: var(--planet-ink);
+      stroke-width: 1.25;
+    }
+
+    .destination-leader .leader-end-halo {
+      fill: none;
+      stroke: var(--planet-ink);
+      stroke-width: 1;
+      opacity: .36;
+    }
+
+    .destination-leader .leader-end {
+      fill: var(--planet-ink);
+    }
+
+    :root[data-theme="light"] .destination-leader {
+      filter: drop-shadow(0 0 3px rgb(24 28 68 / .14));
+    }
+
+    :root[data-theme="light"] .destination-leader .leader-glow {
+      opacity: .12;
     }
 
     .destination-card {
@@ -716,6 +929,7 @@
       place-items: center;
       will-change: transform;
       animation: portrait-spin 31.3s linear infinite paused;
+      transition: opacity 240ms ease, scale 280ms cubic-bezier(.22, 1, .36, 1);
     }
 
     .planet-spinner img {
@@ -733,6 +947,112 @@
     .planet-frame.is-switching .planet-spinner img {
       opacity: .42;
       transform: scale(calc(var(--planet-scale, 1.02) * .92));
+    }
+
+    .star-portrait {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      opacity: 0;
+      scale: .72;
+      transition: opacity 240ms ease, scale 280ms cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .planet-frame.is-switching .star-portrait {
+      opacity: .42;
+      scale: .90;
+    }
+
+    .plot[data-marker-mode="planets"] .planet-spinner {
+      opacity: 0;
+      scale: .76;
+    }
+
+    .plot[data-marker-mode="planets"] .star-portrait {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .star-portrait-halo {
+      position: absolute;
+      inset: -12%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgb(var(--exam-rgb) / .52), rgb(var(--exam-bloom) / .24) 40%, transparent 72%);
+      animation: star-portrait-breathe 3.4s ease-in-out infinite paused;
+    }
+
+    .star-portrait-reticle {
+      position: absolute;
+      width: 86%;
+      height: 86%;
+      overflow: visible;
+      color: var(--exam-tint);
+      opacity: .84;
+      filter: drop-shadow(0 0 6px rgb(var(--exam-rgb) / .62));
+      animation: portrait-spin 19s linear infinite paused;
+    }
+
+    .star-portrait-ring {
+      position: absolute;
+      width: 40%;
+      height: 40%;
+      border-radius: 50%;
+      border: 1.5px solid var(--exam-tint);
+      box-shadow: 0 0 16px rgb(var(--exam-rgb) / .72), inset 0 0 11px rgb(var(--exam-bloom) / .42);
+    }
+
+    .star-portrait-rays {
+      position: absolute;
+      width: 58%;
+      height: 58%;
+      opacity: .56;
+    }
+
+    .star-portrait-rays::before,
+    .star-portrait-rays::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+    }
+
+    .star-portrait-rays::before {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgb(var(--exam-rgb) / .72) 34%, #fff 50%, rgb(var(--exam-rgb) / .72) 66%, transparent);
+    }
+
+    .star-portrait-rays::after {
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(180deg, transparent, rgb(var(--exam-rgb) / .72) 34%, #fff 50%, rgb(var(--exam-rgb) / .72) 66%, transparent);
+    }
+
+    .star-portrait-core {
+      position: absolute;
+      width: 21%;
+      height: 21%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 36%, rgb(255 255 255 / .98) 0%, rgb(var(--exam-rgb) / .90) 52%, rgb(var(--exam-bloom) / .99) 100%);
+      box-shadow: 0 0 10px 2px rgb(var(--exam-rgb) / .78), 0 0 26px 7px rgb(var(--exam-bloom) / .44);
+    }
+
+    @keyframes star-portrait-breathe {
+
+      0%,
+      100% {
+        scale: .95;
+        opacity: .84;
+      }
+
+      50% {
+        scale: 1.07;
+        opacity: 1;
+      }
     }
 
     .planet-lighting {
@@ -766,7 +1086,7 @@
       transform: translateX(-50%);
     }
 
-    .plot[data-motion-running="true"] :is(.planet-spinner, .planet-orbit-glint) {
+    .plot[data-motion-running="true"] :is(.planet-spinner, .planet-orbit-glint, .star-portrait-reticle, .star-portrait-halo) {
       animation-play-state: running;
     }
 
@@ -919,13 +1239,18 @@
       .dest-cta svg,
       .dest-close,
       .planet-frame,
-      .planet-spinner img {
+      .planet-spinner,
+      .planet-spinner img,
+      .star-portrait {
         transition: none;
       }
 
       .destination-card,
+      .destination-leader,
       .planet-spinner,
       .planet-orbit-glint,
+      .star-portrait-reticle,
+      .star-portrait-halo,
       .satellite-planet img {
         animation: none;
       }
@@ -989,6 +1314,13 @@
     <button class="control" type="button" id="motionSwitch" hidden aria-label="Pause motion">
       <span class="motion-symbol" aria-hidden="true"></span>
     </button>
+    <button class="control" type="button" id="speedSwitch" hidden aria-expanded="false" aria-controls="speedPanel" aria-label="Adjust star orbit speed" title="Adjust star orbit speed">
+      <svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 11.2a6.2 6.2 0 1 1 11 0" />
+        <path d="M8 9.2l3-3.2" />
+        <circle cx="8" cy="9.4" r="1.15" fill="currentColor" stroke="none" />
+      </svg>
+    </button>
     <button class="control" type="button" id="markerSwitch" hidden data-mode="stars" aria-pressed="false" aria-label="Show exam planets" title="Show exam planets">
       <svg class="icon-planet" viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
         <circle cx="8" cy="8" r="4.1" />
@@ -1016,18 +1348,49 @@
         <path d="M8 2a6 6 0 0 0 0 12z" fill="currentColor" />
       </svg>
     </button>
+    <div class="speed-panel" id="speedPanel" role="dialog" aria-label="Star orbit speed" hidden>
+      <div class="speed-head">
+        <label class="speed-label" for="speedSlider">Star speed</label>
+        <button class="speed-value" type="button" id="speedValue" title="Reset to 1.0x">1.0x</button>
+      </div>
+      <input class="speed-slider" id="speedSlider" type="range" min="0.2" max="4" step="0.1" value="1">
+      <div class="speed-presets" aria-label="Speed presets">
+        <button class="speed-preset" type="button" data-speed="0.5" style="--p:.078947">0.5x</button>
+        <button class="speed-preset" type="button" data-speed="1" style="--p:.210526">1.0x</button>
+        <button class="speed-preset" type="button" data-speed="2" style="--p:.473684">2.0x</button>
+        <button class="speed-preset" type="button" data-speed="3" style="--p:.736842">3.0x</button>
+        <button class="speed-preset" type="button" data-speed="4" data-align="end" style="--p:1">4.0x</button>
+      </div>
+    </div>
   </div>
 
   <main class="plot" id="plot" aria-labelledby="title">
     <h1 class="sr-only" id="title">Practice Exams</h1>
     <canvas class="field-canvas" id="fieldPlot" aria-hidden="true"></canvas>
     <canvas class="field-canvas field-canvas-front" id="fieldPlotFront" aria-hidden="true"></canvas>
-    <div class="destination-leader" id="destinationLeader" aria-hidden="true" hidden></div>
+    <svg class="destination-leader" id="destinationLeader" aria-hidden="true" hidden>
+      <path class="leader-glow" id="leaderGlow" />
+      <path class="leader-line" id="leaderLine" />
+      <circle class="leader-start" id="leaderStart" r="2.4" />
+      <circle class="leader-end-halo" id="leaderEndHalo" r="5.2" />
+      <circle class="leader-end" id="leaderEnd" r="2.6" />
+    </svg>
 
     <section class="destination-card" id="destinationCard" aria-labelledby="destCode" hidden>
       <div class="planet-frame" id="planetFrame" aria-hidden="true">
         <div class="planet-spinner" id="planetSpinner">
           <img id="planetImg" src="./assets/planet-ccdv.jpg" alt="" width="256" height="256">
+        </div>
+        <div class="star-portrait" id="starPortrait">
+          <span class="star-portrait-halo"></span>
+          <svg class="star-portrait-reticle" id="starPortraitReticle" viewBox="-8 -8 80 80" fill="none" stroke="currentColor" stroke-linecap="round">
+            <circle cx="32" cy="32" r="26" stroke-width="1.05" stroke-opacity="0.88" />
+            <circle cx="32" cy="32" r="21.5" stroke-width="0.92" stroke-dasharray="2.4 3.4" stroke-opacity="0.72" />
+            <path d="M32 -3v13M32 54v13M-3 32h13M54 32h13" stroke-width="1.15" stroke-opacity="0.92" />
+          </svg>
+          <span class="star-portrait-ring"></span>
+          <span class="star-portrait-rays"></span>
+          <span class="star-portrait-core"></span>
         </div>
         <div class="planet-lighting"></div>
         <div class="planet-orbit-glint"></div>
@@ -1736,79 +2099,83 @@ precision mediump float;
         lightCtx.fillStyle = "#ffffff";
         lightCtx.fillRect(0, 0, bgW, bgH);
       }
+      // Bake crisp face-on spiral galaxy sprites (Dark + Light) so each distant galaxy smoothly rotates inside its tilted 3D plane.
+      function bakeSpiralGalaxy(spec) {
+        const gSize = 160;
+        const dark = document.createElement("canvas");
+        const light = document.createElement("canvas");
+        dark.width = dark.height = gSize;
+        light.width = light.height = gSize;
+        const gdCtx = dark.getContext("2d");
+        const glgCtx = light.getContext("2d");
+        if (gdCtx && glgCtx) {
+          const dImg = gdCtx.createImageData(gSize, gSize);
+          const lImg = glgCtx.createImageData(gSize, gSize);
+          const half = gSize / 2;
+          const [dcR, dcG, dcB] = spec.dCore;
+          const [daR, daG, daB] = spec.dArm;
+          const [ddR, ddG, ddB] = spec.dArmDrift;
+          const [lcR, lcG, lcB] = spec.lCore;
+          const [laR, laG, laB] = spec.lArm;
+          const gain = spec.gain ?? 1;
+          for (let py = 0; py < gSize; py++) {
+            const dy = (py + .5 - half) / half;
+            for (let px = 0; px < gSize; px++) {
+              const dx = (px + .5 - half) / half;
+              const r = Math.hypot(dx, dy);
+              if (r >= 1) continue;
+              const gr = r * .095;
+              const ga = Math.atan2(dy, dx);
+              const logR = Math.log(gr + .008);
+              const sp1 = .5 + .5 * Math.cos(2 * ga - spec.wind * logR);
+              const sp2 = .5 + .5 * Math.cos(4 * ga - spec.wind * logR + 1.4);
+              const knot = .80 + .20 * Math.sin(3 * ga + 11 * r) * Math.cos(5 * ga - 9 * r);
+              const edgeFade = Math.max(0, 1 - Math.pow(r, 2.2));
+              const gCore = Math.exp(-gr * 135);
+              const gArms = Math.exp(-gr * 31) * (.22 + .78 * Math.pow(sp1, 1.85) * knot + .14 * Math.pow(sp2, 2.6)) * edgeFade;
+              const idx = (py * gSize + px) * 4;
 
-      // Bake powdery microscopic deep-field stars directly into both far cosmic layers (zero per-frame cost).
-      let seed = 918273;
-      const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-      const darkTones = ["240 244 255", "184 218 255", "214 192 255", "255 232 196", "255 196 166"];
-      const lightTones = ["84 78 158", "58 108 168", "124 78 162", "152 102 76", "154 78 112"];
-      for (let i = 0; i < 520; i++) {
-        const x = rand() * bgW, y = rand() * bgH;
-        const r = .35 + Math.pow(rand(), 2.6) * .55;
-        const rawA = Math.pow(rand(), 2.3);
-        const ti = Math.floor(rand() * darkTones.length);
-        darkCtx.fillStyle = "rgb(" + darkTones[ti] + " / " + (.08 + rawA * .52).toFixed(3) + ")";
-        darkCtx.beginPath();
-        darkCtx.arc(x, y, r, 0, tau);
-        darkCtx.fill();
-        if (i < 320) {
-          lightCtx.fillStyle = "rgb(" + lightTones[ti] + " / " + (.07 + rawA * .30).toFixed(3) + ")";
-          lightCtx.beginPath();
-          lightCtx.arc(x, y, r, 0, tau);
-          lightCtx.fill();
-        }
-      }
-      // Bake crisp face-on spiral galaxy sprites (Dark + Light) so the lower-left galaxy can smoothly rotate inside its tilted 3D plane.
-      const gSize = 160;
-      const galaxyDark = document.createElement("canvas");
-      const galaxyLight = document.createElement("canvas");
-      galaxyDark.width = galaxyDark.height = gSize;
-      galaxyLight.width = galaxyLight.height = gSize;
-      const gdCtx = galaxyDark.getContext("2d");
-      const glgCtx = galaxyLight.getContext("2d");
-      if (gdCtx && glgCtx) {
-        const dImg = gdCtx.createImageData(gSize, gSize);
-        const lImg = glgCtx.createImageData(gSize, gSize);
-        const half = gSize / 2;
-        for (let py = 0; py < gSize; py++) {
-          const dy = (py + .5 - half) / half;
-          for (let px = 0; px < gSize; px++) {
-            const dx = (px + .5 - half) / half;
-            const r = Math.hypot(dx, dy);
-            if (r >= 1) continue;
-            const gr = r * .095;
-            const ga = Math.atan2(dy, dx);
-            const logR = Math.log(gr + .008);
-            const sp1 = .5 + .5 * Math.cos(2 * ga - 5.2 * logR);
-            const sp2 = .5 + .5 * Math.cos(4 * ga - 5.2 * logR + 1.4);
-            const knot = .80 + .20 * Math.sin(3 * ga + 11 * r) * Math.cos(5 * ga - 9 * r);
-            const edgeFade = Math.max(0, 1 - Math.pow(r, 2.2));
-            const gCore = Math.exp(-gr * 135);
-            const gArms = Math.exp(-gr * 31) * (.22 + .78 * Math.pow(sp1, 1.85) * knot + .14 * Math.pow(sp2, 2.6)) * edgeFade;
-            const idx = (py * gSize + px) * 4;
+              const dwCore = gCore * .90 * gain, dwArm = gArms * .50 * gain, dwSum = dwCore + dwArm;
+              if (dwSum > .003) {
+                dImg.data[idx] = Math.round((dwCore * dcR + dwArm * (daR + ddR * r)) / dwSum);
+                dImg.data[idx + 1] = Math.round((dwCore * dcG + dwArm * (daG + ddG * r)) / dwSum);
+                dImg.data[idx + 2] = Math.round((dwCore * dcB + dwArm * (daB + ddB * r)) / dwSum);
+                dImg.data[idx + 3] = Math.round(Math.min(1, dwSum) * 255);
+              }
 
-            const dwCore = gCore * .90, dwArm = gArms * .50, dwSum = dwCore + dwArm;
-            if (dwSum > .003) {
-              dImg.data[idx] = Math.round((dwCore * 246 + dwArm * (162 - 22 * r)) / dwSum);
-              dImg.data[idx + 1] = Math.round((dwCore * 234 + dwArm * (146 + 10 * r)) / dwSum);
-              dImg.data[idx + 2] = Math.round((dwCore * 255 + dwArm * 240) / dwSum);
-              dImg.data[idx + 3] = Math.round(Math.min(1, dwSum) * 255);
-            }
-
-            const lwCore = gCore * .74, lwArm = gArms * .46, lwSum = lwCore + lwArm;
-            if (lwSum > .003) {
-              lImg.data[idx] = Math.round((lwCore * 74 + lwArm * 96) / lwSum);
-              lImg.data[idx + 1] = Math.round((lwCore * 72 + lwArm * 102) / lwSum);
-              lImg.data[idx + 2] = Math.round((lwCore * 164 + lwArm * 184) / lwSum);
-              lImg.data[idx + 3] = Math.round(Math.min(1, lwSum) * 255);
+              const lwCore = gCore * .74 * gain, lwArm = gArms * .46 * gain, lwSum = lwCore + lwArm;
+              if (lwSum > .003) {
+                lImg.data[idx] = Math.round((lwCore * lcR + lwArm * laR) / lwSum);
+                lImg.data[idx + 1] = Math.round((lwCore * lcG + lwArm * laG) / lwSum);
+                lImg.data[idx + 2] = Math.round((lwCore * lcB + lwArm * laB) / lwSum);
+                lImg.data[idx + 3] = Math.round(Math.min(1, lwSum) * 255);
+              }
             }
           }
+          gdCtx.putImageData(dImg, 0, 0);
+          glgCtx.putImageData(lImg, 0, 0);
         }
-        gdCtx.putImageData(dImg, 0, 0);
-        glgCtx.putImageData(lImg, 0, 0);
+        return { ...spec, dark, light };
       }
 
-      return { dark: darkCache, light: lightCache, galaxyDark, galaxyLight };
+      const galaxies = [
+        // Lower-left (8 o'clock) lavender-violet spiral
+        bakeSpiralGalaxy({
+          u: .13, v: .83, radius: .095, tilt: .48, squash: 2.55, spin: -.22, phase: 0,
+          wind: 5.2, gain: 1,
+          dCore: [246, 234, 255], dArm: [162, 146, 240], dArmDrift: [-22, 10, 0],
+          lCore: [74, 72, 164], lArm: [96, 102, 184]
+        }),
+        // Mid-right (3 o'clock) cool sapphire-teal spiral
+        bakeSpiralGalaxy({
+          u: .86, v: .50, radius: .082, tilt: -.34, squash: 2.35, spin: .18, phase: 2.1,
+          wind: -5.3, gain: .95,
+          dCore: [236, 248, 255], dArm: [122, 184, 232], dArmDrift: [-12, 8, 18],
+          lCore: [52, 98, 154], lArm: [72, 124, 168]
+        })
+      ];
+
+      return { dark: darkCache, light: lightCache, galaxies };
     }
 
     function mountFieldPlot() {
@@ -1820,7 +2187,15 @@ precision mediump float;
       const frontCtx = frontCanvas.getContext("2d");
       const card = document.getElementById("destinationCard");
       const leader = document.getElementById("destinationLeader");
+      const leaderGlow = document.getElementById("leaderGlow");
+      const leaderLine = document.getElementById("leaderLine");
+      const leaderStart = document.getElementById("leaderStart");
+      const leaderEndHalo = document.getElementById("leaderEndHalo");
+      const leaderEnd = document.getElementById("leaderEnd");
       const planetFrame = document.getElementById("planetFrame");
+      const planetSpinner = document.getElementById("planetSpinner");
+      const starPortraitReticle = document.getElementById("starPortraitReticle");
+      const planetGlint = planetFrame.querySelector(".planet-orbit-glint");
       const planetImg = document.getElementById("planetImg");
       const destLink = document.getElementById("destLink");
       const motionButton = document.getElementById("motionSwitch");
@@ -1836,8 +2211,8 @@ precision mediump float;
       const tracerExtentX = Math.hypot(tracerTrack.rx * Math.cos(tracerTrack.tilt), tracerTrack.ry * Math.sin(tracerTrack.tilt));
       const examDepthRange = .11;
       const examOrbits = {
-        Anthropic: { rx: 1.4075864, ry: .4760954, tilt: Math.atan(.25 * horizontalStretch), widthStretch: .913, speed: .092, phase: -.78 },
-        Microsoft: { rx: 1.94, ry: 1.02, tilt: -.17, heightStretch: .98, speed: .057, phase: .79 }
+        Anthropic: { rx: 1.4075864, ry: .4760954, tilt: Math.atan(.25 * horizontalStretch), widthStretch: .913, speed: .092, phase: -.78, time: 0 },
+        Microsoft: { rx: 1.94, ry: 1.02, tilt: -.17, heightStretch: .98, speed: .057, phase: .79, time: 0 }
       };
       const examTracks = Object.values(examOrbits);
       const outerExamRadius = Math.max(...examTracks.map(orbit => orbit.rx));
@@ -1870,20 +2245,43 @@ precision mediump float;
       ];
       const liquidCore = createLiquidCore();
 
-      // 3-tier deep-space starfield (far dust, mid spectral stars, near halo stars) with differential drift & parallax.
+      // Native HiDPI far deep-field dust (batched by tone & brightness tier so every pinpoint renders razor-sharp at native pixelRatio).
       const darkStarTones = ["240 242 255", "180 218 255", "208 190 255", "255 234 196", "255 198 168"];
       const lightStarTones = ["88 78 158", "64 108 168", "118 82 172", "156 112 66", "154 88 108"];
+      const farDustBuckets = (() => {
+        let seed = 918273;
+        const next = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+        const buckets = [];
+        for (let tone = 0; tone < darkStarTones.length; tone++) {
+          for (let tier = 0; tier < 3; tier++) buckets.push({ tone, tier, stars: [] });
+        }
+        for (let i = 0; i < 480; i++) {
+          const u = next(), v = next();
+          const r = .45 + Math.pow(next(), 2.2) * .68;
+          const rawA = Math.pow(next(), 2.2);
+          const tier = rawA < .22 ? 0 : (rawA < .58 ? 1 : 2);
+          const tone = Math.floor(next() * darkStarTones.length);
+          buckets[tone * 3 + tier].stars.push({ u, v, r, light: i < 290 });
+        }
+        return buckets;
+      })();
+
+      // 3-tier animated deep-space starfield (far dust, mid spectral stars, near halo stars) with differential drift & parallax.
       const deepStars = (() => {
         let seed = 20261216;
         const next = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
         const list = [];
         const tiers = [
           // Far deep-space dust (many ultra-tiny faint pinpoints drifting in front of the abyss)
-          { count: 185, depth: .28, drift: .0020, rMin: .35, rSpan: .34, aMin: .14, aSpan: .24, spdMin: .28, spdSpan: .42, minDist: .12, halo: false },
+          { count: 185, depth: .28, drift: .0020, rMin: .35, rSpan: .34, aMin: .14, aSpan: .24, spdMin: .28, spdSpan: .42, minDist: .12, halo: false, glow: false },
           // Mid spectral starfield
-          { count: 58, depth: .62, drift: .0042, rMin: .68, rSpan: .48, aMin: .24, aSpan: .38, spdMin: .48, spdSpan: .68, minDist: .18, halo: false },
-          // Near foreground stars (few crisp points with whisper halo & cross glint, strongest parallax)
-          { count: 10, depth: 1.15, drift: .0068, rMin: 1.20, rSpan: .42, aMin: .46, aSpan: .34, spdMin: .62, spdSpan: .65, minDist: .30, halo: true }
+          { count: 64, depth: .62, drift: .0042, rMin: .72, rSpan: .53, aMin: .26, aSpan: .38, spdMin: .48, spdSpan: .68, minDist: .18, halo: false, glow: false },
+          // Luminous background stars (slightly larger round stars with soft starlight bloom)
+          { count: 26, depth: .52, drift: .0034, rMin: 1.05, rSpan: .65, aMin: .36, aSpan: .34, spdMin: .44, spdSpan: .56, minDist: .24, halo: false, glow: true },
+          // Mid-bright cross-glint stars (softer mid-depth parallax)
+          { count: 12, depth: .82, drift: .0050, rMin: 1.15, rSpan: .43, aMin: .38, aSpan: .30, spdMin: .52, spdSpan: .58, minDist: .26, halo: true, glow: false },
+          // Near foreground bright stars (larger crisp core with whisper halo & 4-ray cross glint, strongest parallax)
+          { count: 22, depth: 1.15, drift: .0068, rMin: 1.42, rSpan: .76, aMin: .50, aSpan: .34, spdMin: .62, spdSpan: .65, minDist: .32, halo: true, glow: false }
         ];
         for (const tier of tiers) {
           for (let i = 0; i < tier.count; i++) {
@@ -1898,7 +2296,8 @@ precision mediump float;
               phase: next() * tau,
               speed: tier.spdMin + next() * tier.spdSpan,
               tone: Math.floor(next() * darkStarTones.length),
-              halo: tier.halo
+              halo: tier.halo,
+              glow: tier.glow
             });
           }
         }
@@ -1908,8 +2307,8 @@ precision mediump float;
       let width, height, cx, cy, inset, markerSize, cardSize;
       let scale, examOrbitScale, pixelRatio, fittedTracerTrack;
       let meshInk, meshCoreInk, meshSpecInk, trackInk, nodeInk, trackPaths, goldOrbitPath, orbitArt;
-      let selected = null, hovered = null, cardSide = null, touchSelection = false, switchTimer = 0;
-      let motionTime = 0, orbitTime = 0, lastFrame = null, frame = 0, paused = false;
+      let selected = null, hovered = null, cardSide = null, cardElbowDir = 0, touchSelection = false, switchTimer = 0;
+      let motionTime = 0, starTime = 0, starSpeed = 1, lastFrame = null, frame = 0, paused = false;
       let targetParallaxX = 0, targetParallaxY = 0, parallaxX = 0, parallaxY = 0;
       let meteor = null, nextMeteorTime = 4.2;
 
@@ -1954,15 +2353,17 @@ precision mediump float;
             <img src="${exam.orbitPlanetSrc}" alt="" width="256" height="256" draggable="false">
           </span>
         `;
+        const spinDurations = [17, 22, 19, 16];
+        const spinDuration = spinDurations[index % spinDurations.length];
+        const spinDirection = index % 2 === 0 ? "normal" : "reverse";
         const reticle = marker.firstElementChild;
         reticle.style.animationDelay = (-index * 1.5) + "s";
-        reticle.style.animationDirection = index % 2 === 0 ? "normal" : "reverse";
+        reticle.style.animationDirection = spinDirection;
         const planetImgNode = marker.querySelector(".satellite-planet img");
         if (planetImgNode) {
-          const spinDurations = [17, 22, 19, 16];
-          planetImgNode.style.setProperty("--planet-spin-duration", spinDurations[index % spinDurations.length] + "s");
+          planetImgNode.style.setProperty("--planet-spin-duration", spinDuration + "s");
           planetImgNode.style.animationDelay = (-index * 4.5) + "s";
-          planetImgNode.style.animationDirection = index % 2 === 0 ? "normal" : "reverse";
+          planetImgNode.style.animationDirection = spinDirection;
         }
         const label = document.createElement("span");
         label.className = "satellite-label";
@@ -1974,7 +2375,7 @@ precision mediump float;
         const peers = EXAMS.filter(other => other.vendor === exam.vendor);
         // Even spacing and a shared speed keep each vendor's stars apart on its orbit.
         const phase = orbit.phase + peers.indexOf(exam) * tau / peers.length;
-        const entry = { exam, button, marker, orbit, phase };
+        const entry = { exam, button, marker, orbit, phase, spinDirection, spinDuration };
         holdOnHover(button);
         button.addEventListener("click", event => {
           if (selected === entry) closeCard();
@@ -1982,6 +2383,7 @@ precision mediump float;
         });
         return entry;
       });
+      const satelliteByButton = new Map(satellites.map(entry => [entry.button, entry]));
 
       function orbitPoint(track, angle, orbitScale = scale) {
         const x = track.rx * Math.cos(angle), y = track.ry * Math.sin(angle);
@@ -2190,29 +2592,29 @@ precision mediump float;
         const shiftX = -parallaxX * 24;
         const shiftY = -parallaxY * 18;
         ctx.globalAlpha = 1;
+        const pad = 26;
+        const bgX = -parallaxX * 8 + Math.sin(motionTime * .08) * 3;
+        const bgY = -parallaxY * 6 + Math.cos(motionTime * .06) * 2.5;
         const bgLayer = isLight ? deepSpaceBackdrops?.light : deepSpaceBackdrops?.dark;
         if (bgLayer) {
-          const pad = 26;
           const cover = Math.max((width + pad * 2) / bgLayer.width, (height + pad * 2) / bgLayer.height);
           const dw = bgLayer.width * cover;
           const dh = bgLayer.height * cover;
-          const bgX = -parallaxX * 8 + Math.sin(motionTime * .08) * 3;
-          const bgY = -parallaxY * 6 + Math.cos(motionTime * .06) * 2.5;
           const bgLeft = (width - dw) / 2 + bgX;
           const bgTop = (height - dh) / 2 + bgY;
           ctx.imageSmoothingEnabled = true;
           ctx.drawImage(bgLayer, bgLeft, bgTop, dw, dh);
-          const galaxySprite = isLight ? deepSpaceBackdrops.galaxyLight : deepSpaceBackdrops.galaxyDark;
-          if (galaxySprite) {
-            const gx = bgLeft + .13 * dw;
-            const gy = bgTop + .83 * dh;
-            const gDrawR = .095 * dh;
+          for (const g of deepSpaceBackdrops.galaxies) {
+            const sprite = isLight ? g.light : g.dark;
+            const gx = bgLeft + g.u * dw;
+            const gy = bgTop + g.v * dh;
+            const gDrawR = g.radius * dh;
             ctx.save();
             ctx.translate(gx, gy);
-            ctx.rotate(.48);
-            ctx.scale(1, 1 / 2.55);
-            ctx.rotate(-motionTime * .22);
-            ctx.drawImage(galaxySprite, -gDrawR, -gDrawR, gDrawR * 2, gDrawR * 2);
+            ctx.rotate(g.tilt);
+            ctx.scale(1, 1 / g.squash);
+            ctx.rotate(g.phase + motionTime * g.spin);
+            ctx.drawImage(sprite, -gDrawR, -gDrawR, gDrawR * 2, gDrawR * 2);
             ctx.restore();
           }
           const coreAuraR = Math.min(width, height) * .40;
@@ -2228,6 +2630,24 @@ precision mediump float;
           }
           ctx.fillStyle = coreAura;
           ctx.fillRect(0, 0, width, height);
+        }
+        const farAlphas = isLight ? [.10, .18, .28] : [.15, .28, .48];
+        const farSpanW = width + pad * 2;
+        const farSpanH = height + pad * 2;
+        const farOx = bgX - pad;
+        const farOy = bgY - pad;
+        for (const bucket of farDustBuckets) {
+          ctx.fillStyle = "rgb(" + starPalette[bucket.tone] + " / " + farAlphas[bucket.tier] + ")";
+          ctx.beginPath();
+          for (const s of bucket.stars) {
+            if (isLight && !s.light) continue;
+            const sx = farOx + s.u * farSpanW;
+            const sy = farOy + s.v * farSpanH;
+            if (sx < -4 || sx > width + 4 || sy < -4 || sy > height + 4) continue;
+            ctx.moveTo(sx + s.r, sy);
+            ctx.arc(sx, sy, s.r, 0, tau);
+          }
+          ctx.fill();
         }
         for (const st of deepStars) {
           const aRot = st.angle + motionTime * st.drift;
@@ -2250,13 +2670,23 @@ precision mediump float;
 
             const len = st.r * (2.5 + tw * 1.7);
             ctx.strokeStyle = "rgb(" + rgb + " / " + (a * .64).toFixed(3) + ")";
-            ctx.lineWidth = .62;
+            ctx.lineWidth = Math.max(.62, st.r * .40);
             ctx.beginPath();
             ctx.moveTo(sx - len, sy);
             ctx.lineTo(sx + len, sy);
             ctx.moveTo(sx, sy - len);
             ctx.lineTo(sx, sy + len);
             ctx.stroke();
+          } else if (st.glow) {
+            const glowR = st.r * 3.1;
+            const hg = ctx.createRadialGradient(sx, sy, 0, sx, sy, glowR);
+            hg.addColorStop(0, "rgb(" + rgb + " / " + (a * .54).toFixed(3) + ")");
+            hg.addColorStop(.45, "rgb(" + rgb + " / " + (a * .15).toFixed(3) + ")");
+            hg.addColorStop(1, "rgb(" + rgb + " / 0)");
+            ctx.fillStyle = hg;
+            ctx.beginPath();
+            ctx.arc(sx, sy, glowR, 0, tau);
+            ctx.fill();
           }
           ctx.fillStyle = "rgb(" + rgb + " / " + a.toFixed(3) + ")";
           ctx.beginPath();
@@ -2313,7 +2743,7 @@ precision mediump float;
 
         const wovenLights = orbitLights.map(light => {
           const orbit = wovenOrbits[light.orbit];
-          const angle = motionTime * orbit.speed * (light.speedFactor ?? 1) + light.phase;
+          const angle = starTime * orbit.speed * (light.speedFactor ?? 1) + light.phase;
           const point = projectOrbitPoint(orbit, angle, view, {});
           return { light, angle, point };
         });
@@ -2399,7 +2829,7 @@ precision mediump float;
 
         // Purple comet gliding along the dashed orbit with per-segment 3D occlusion behind/in front of the torus.
         const cometRgb = isLight ? "118, 52, 214" : "224, 168, 255";
-        const headA = motionTime * tracerComet.speed + tracerComet.phase;
+        const headA = starTime * tracerComet.speed + tracerComet.phase;
         const dir = tracerComet.speed >= 0 ? 1 : -1;
         for (let k = tracerComet.tailSteps; k >= 1; k--) {
           const frac = 1 - k / tracerComet.tailSteps;
@@ -2429,12 +2859,12 @@ precision mediump float;
         cometCtx.fill();
 
         // Astrolabe compass star gliding & self-rotating along the graduated orbit (depth-sorted behind/in front of plot).
-        const gsAngle = motionTime * guideStar.speed + guideStar.phase;
+        const gsAngle = starTime * guideStar.speed + guideStar.phase;
         const gsCtx = Math.sin(gsAngle) < 0 ? ctx : frontCtx;
         const gsPt = orbitPoint(smallGuide, gsAngle);
         const gsDepth = 1 + Math.sin(gsAngle) * .06;
         const gsPulse = .72 + .28 * Math.sin(motionTime * 2.1 + guideStar.phase);
-        const gsSpin = motionTime * .38;
+        const gsSpin = starTime * .38;
         const gsR = 13.2 * Math.min(1.06, Math.max(.72, scale / 230)) * gsDepth;
         drawGuideCompassStar(gsCtx, gsPt.x, gsPt.y, gsR, isLight, gsPulse, gsSpin);
       }
@@ -2443,21 +2873,21 @@ precision mediump float;
         targetCtx.save();
         targetCtx.translate(x, y);
 
-        const ringInk = isLight ? "rgb(16 122 108 / .94)" : "rgb(112 246 218 / .92)";
-        const innerRingInk = isLight ? "rgb(26 142 126 / .70)" : "rgb(86 226 196 / .60)";
-        const starMid = isLight ? "rgb(24 152 134 / .94)" : "rgb(76 234 202 / .95)";
-        const starEdge = isLight ? "rgb(12 104 92 / .98)" : "rgb(18 168 142 / .98)";
-        const glowRgb = isLight ? "22, 146, 130" : "46, 218, 186";
-        const rayRgb = isLight ? "28, 158, 140" : "116, 248, 222";
+        const ringInk = isLight ? "rgb(14 104 94 / .94)" : "rgb(68 192 172 / .90)";
+        const innerRingInk = isLight ? "rgb(20 122 110 / .70)" : "rgb(50 166 148 / .58)";
+        const starMid = isLight ? "rgb(18 128 114 / .94)" : "rgb(42 176 154 / .94)";
+        const starEdge = isLight ? "rgb(10 86 76 / .98)" : "rgb(14 120 104 / .98)";
+        const glowRgb = isLight ? "18, 124, 110" : "28, 164, 144";
+        const rayRgb = isLight ? "22, 136, 122" : "72, 198, 178";
         const rayScale = .84 + .28 * pulse;
 
         // Breathing radial halo (scales & fades with pulse, matching orbital flare stars).
         targetCtx.globalAlpha = pulse;
         const auraR = r * 2.45 * rayScale;
         const aura = targetCtx.createRadialGradient(0, 0, 0, 0, 0, auraR);
-        aura.addColorStop(0, `rgba(${glowRgb}, ${isLight ? .56 : .78})`);
-        aura.addColorStop(.26, `rgba(${glowRgb}, ${isLight ? .30 : .42})`);
-        aura.addColorStop(.60, `rgba(${glowRgb}, ${isLight ? .08 : .12})`);
+        aura.addColorStop(0, `rgba(${glowRgb}, ${isLight ? .52 : .64})`);
+        aura.addColorStop(.26, `rgba(${glowRgb}, ${isLight ? .26 : .34})`);
+        aura.addColorStop(.60, `rgba(${glowRgb}, ${isLight ? .07 : .10})`);
         aura.addColorStop(1, `rgba(${glowRgb}, 0)`);
         targetCtx.fillStyle = aura;
         targetCtx.beginPath();
@@ -2469,8 +2899,8 @@ precision mediump float;
 
         // Outer & inner concentric astrolabe rings + 4 cardinal crosshairs.
         targetCtx.globalAlpha = 1;
-        targetCtx.shadowColor = `rgba(${glowRgb}, ${(pulse * (isLight ? .45 : .74)).toFixed(3)})`;
-        targetCtx.shadowBlur = r * (isLight ? .28 : .48);
+        targetCtx.shadowColor = `rgba(${glowRgb}, ${(pulse * (isLight ? .42 : .62)).toFixed(3)})`;
+        targetCtx.shadowBlur = r * (isLight ? .26 : .44);
         targetCtx.strokeStyle = ringInk;
         targetCtx.lineWidth = r * .072;
         targetCtx.beginPath();
@@ -2496,8 +2926,8 @@ precision mediump float;
 
         // Concave emerald-jade compass star body.
         const starFill = targetCtx.createRadialGradient(0, 0, 0, 0, 0, r * .88);
-        starFill.addColorStop(0, "#ffffff");
-        starFill.addColorStop(.24, isLight ? "rgb(194 246 236 / .94)" : "rgb(208 255 244 / .96)");
+        starFill.addColorStop(0, isLight ? "#f4fffd" : "#e4faf6");
+        starFill.addColorStop(.24, isLight ? "rgb(164 226 216 / .94)" : "rgb(148 228 214 / .94)");
         starFill.addColorStop(.50, starMid);
         starFill.addColorStop(1, starEdge);
         targetCtx.fillStyle = starFill;
@@ -2531,15 +2961,15 @@ precision mediump float;
         targetCtx.shadowBlur = 0;
         targetCtx.globalAlpha = pulse;
         targetCtx.scale(rayScale, rayScale);
-        const rayCore = isLight ? `rgba(${rayRgb}, 0.96)` : "#f0fffb";
+        const rayCore = isLight ? `rgba(${rayRgb}, 0.94)` : "#d4f7f0";
         for (const [angle, length] of [[0, r * 1.62], [tau / 4, r * 1.62], [tau / 8, r * .94], [-tau / 8, r * .94]]) {
           targetCtx.save();
           targetCtx.rotate(angle);
           const ray = targetCtx.createLinearGradient(-length, 0, length, 0);
           ray.addColorStop(0, `rgba(${rayRgb}, 0)`);
-          ray.addColorStop(.24, `rgba(${rayRgb}, ${isLight ? .58 : .74})`);
+          ray.addColorStop(.24, `rgba(${rayRgb}, ${isLight ? .52 : .62})`);
           ray.addColorStop(.5, rayCore);
-          ray.addColorStop(.76, `rgba(${rayRgb}, ${isLight ? .58 : .74})`);
+          ray.addColorStop(.76, `rgba(${rayRgb}, ${isLight ? .52 : .62})`);
           ray.addColorStop(1, `rgba(${rayRgb}, 0)`);
           targetCtx.fillStyle = ray;
           targetCtx.beginPath();
@@ -2559,17 +2989,17 @@ precision mediump float;
         const hiX = -coreR * .24, hiY = -coreR * .28;
         const coreGrad = targetCtx.createRadialGradient(hiX, hiY, 0, 0, 0, coreR);
         if (!isLight) {
-          coreGrad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
-          coreGrad.addColorStop(.52, "rgba(104, 246, 216, 0.92)");
-          coreGrad.addColorStop(1, "rgba(16, 176, 146, 0.98)");
-          targetCtx.shadowColor = "rgba(96, 242, 210, 0.68)";
-          targetCtx.shadowBlur = coreR * 1.45;
+          coreGrad.addColorStop(0, "rgba(240, 255, 252, 0.94)");
+          coreGrad.addColorStop(.52, "rgba(54, 196, 172, 0.92)");
+          coreGrad.addColorStop(1, "rgba(12, 124, 108, 0.98)");
+          targetCtx.shadowColor = "rgba(42, 182, 160, 0.56)";
+          targetCtx.shadowBlur = coreR * 1.35;
         } else {
-          coreGrad.addColorStop(0, "#ffffff");
-          coreGrad.addColorStop(.54, "rgba(18, 138, 122, 0.88)");
-          coreGrad.addColorStop(1, "rgba(11, 102, 90, 1)");
-          targetCtx.shadowColor = "rgba(18, 138, 122, 0.65)";
-          targetCtx.shadowBlur = coreR * 1.65;
+          coreGrad.addColorStop(0, "#f8fffe");
+          coreGrad.addColorStop(.54, "rgba(15, 118, 106, 0.88)");
+          coreGrad.addColorStop(1, "rgba(9, 86, 76, 1)");
+          targetCtx.shadowColor = "rgba(15, 118, 106, 0.58)";
+          targetCtx.shadowBlur = coreR * 1.55;
         }
         targetCtx.fillStyle = coreGrad;
         targetCtx.beginPath();
@@ -2579,13 +3009,14 @@ precision mediump float;
         targetCtx.restore();
       }
 
-      function render(updateSatellites = true) {
+      function render(activeOrbits = null, repositionSelected = true) {
         if (!width || !height) return;
         if (ctx && frontCtx) drawField();
-        if (!updateSatellites) return;
+        if (activeOrbits && activeOrbits.size === 0) return;
         for (const entry of satellites) {
           const { orbit } = entry;
-          const angle = orbitTime * orbit.speed + entry.phase;
+          if (activeOrbits && !activeOrbits.has(orbit)) continue;
+          const angle = orbit.time * orbit.speed + entry.phase;
           const point = orbitPoint(orbit, angle, examOrbitScale);
           const depth = Math.sin(angle);
           const behind = depth < 0;
@@ -2600,21 +3031,54 @@ precision mediump float;
             "px, 0) scale(" + entry.zoom.toFixed(3) + ")";
           entry.button.style.setProperty("--satellite-layer", String(layer));
         }
-        if (selected) positionCard();
+        if (selected && repositionSelected) positionCard();
       }
 
       function positionCard() {
         const { x, y, zoom } = selected;
-        const gap = 9;
+        const compact = width < 640;
+        const gapX = compact ? 28 : 48;
+        const gapTop = compact ? 36 : 50;
+        const gapBottom = compact ? 24 : 34;
         const maxX = width - inset.x - cardSize.width;
         const maxY = height - inset.bottom - cardSize.height;
         const centeredX = Math.min(maxX, Math.max(inset.x, x - cardSize.width / 2));
         const centeredY = Math.min(maxY, Math.max(inset.top, y - cardSize.height / 2));
+        const isPlanet = plot.dataset.markerMode === "planets";
+        const rStart = (isPlanet ? (selected.exam.ringed ? 39 : 33) : 32.5) * zoom;
+        const invSqrt2 = Math.SQRT1_2;
+        const diagRatio = Math.SQRT2 - 1; // Makes 45° diagonal leg and straight landing leg exact equal length.
+        const rProj = rStart * invSqrt2;
         const halfWidth = markerSize.halfWidth * zoom;
-        const left = { side: "left", x: x - halfWidth - gap - cardSize.width, y: centeredY };
-        const right = { side: "right", x: x + halfWidth + gap, y: centeredY };
-        const above = { side: "above", x: centeredX, y: y - markerSize.top * zoom - gap - cardSize.height };
-        const below = { side: "below", x: centeredX, y: y + markerSize.bottom * zoom + gap };
+
+        // Compute exact cross-axis offset so the 45° leg and landing leg have equal Euclidean length into the card midpoint.
+        const sideSpanX = halfWidth + gapX;
+        const elbowOffsetY = rProj + Math.max(14, sideSpanX - rProj) * diagRatio;
+        const upY = y - elbowOffsetY - cardSize.height / 2;
+        const downY = y + elbowOffsetY - cardSize.height / 2;
+        const prefDirY = cardElbowDir || -1;
+        const firstY = prefDirY < 0 ? upY : downY;
+        const altY = prefDirY < 0 ? downY : upY;
+        let sideY = centeredY;
+        if (firstY >= inset.top && firstY <= maxY) sideY = firstY;
+        else if (altY >= inset.top && altY <= maxY) sideY = altY;
+
+        function shiftedVertX(spanY) {
+          const offsetX = rProj + Math.max(14, spanY - rProj) * diagRatio;
+          const prefDirX = cardElbowDir || (x > cx ? -1 : 1);
+          const firstX = x + prefDirX * offsetX - cardSize.width / 2;
+          const altX = x - prefDirX * offsetX - cardSize.width / 2;
+          if (firstX >= inset.x && firstX <= maxX) return firstX;
+          if (altX >= inset.x && altX <= maxX) return altX;
+          return centeredX;
+        }
+
+        const aboveSpanY = markerSize.top * zoom + gapTop;
+        const belowSpanY = markerSize.bottom * zoom + gapBottom;
+        const left = { side: "left", x: x - sideSpanX - cardSize.width, y: sideY };
+        const right = { side: "right", x: x + sideSpanX, y: sideY };
+        const above = { side: "above", x: shiftedVertX(aboveSpanY), y: y - aboveSpanY - cardSize.height };
+        const below = { side: "below", x: shiftedVertX(belowSpanY), y: y + belowSpanY };
         const horizontal = x < cx ? [left, right] : [right, left];
         const vertical = y < cy ? [above, below] : [below, above];
         const candidates = [...horizontal, ...vertical];
@@ -2632,13 +3096,82 @@ precision mediump float;
 
         cardSide = placement.side;
         card.style.transform = "translate3d(" + cardX.toFixed(2) + "px, " + cardY.toFixed(2) + "px, 0)";
-        const dx = Math.min(cardX + cardSize.width, Math.max(cardX, x)) - x;
-        const dy = Math.min(cardY + cardSize.height, Math.max(cardY, y)) - y;
-        const distance = Math.hypot(dx, dy);
-        const start = Math.min((plot.dataset.markerMode === "planets" ? 28 : 23) * zoom, distance);
-        leader.style.width = (distance - start) + "px";
-        leader.style.transform = "translate3d(" + x + "px, " + y + "px, 0) rotate(" +
-          Math.atan2(dy, dx) + "rad) translateX(" + start + "px)";
+
+        // Build an astronomical 45° elbow callout path with two equal-length segments anchored dead-center on the card border.
+        let sx, sy, kx, ky, ex, ey;
+
+        if (cardSide === "left" || cardSide === "right") {
+          const dirX = cardSide === "right" ? 1 : -1;
+          ex = cardSide === "right" ? cardX : cardX + cardSize.width;
+          ey = cardY + cardSize.height / 2;
+          const dyTotal = ey - y;
+          const dirY = dyTotal <= 0 ? -1 : 1;
+          cardElbowDir = dirY;
+          const spanX = (ex - x) * dirX;
+
+          if (spanX <= 16) {
+            sx = x; sy = y; kx = ex; ky = ey;
+          } else if (Math.abs(dyTotal) < 12) {
+            const rEff = Math.min(rStart, Math.max(8, spanX - 12));
+            sx = x + dirX * rEff;
+            sy = y;
+            kx = sx + dirX * ((ex - sx) * dirX * .5);
+            ky = ey;
+          } else {
+            const rEff = Math.min(rStart, Math.max(8, (spanX - 18) / invSqrt2), Math.abs(dyTotal) / invSqrt2);
+            sx = x + dirX * rEff * invSqrt2;
+            sy = y + dirY * rEff * invSqrt2;
+            const remX = Math.max(1, (ex - sx) * dirX);
+            const remY = Math.abs(ey - sy);
+            // Solve u^2 + remY^2 = (remX - u)^2 so both segments stay equal length (and exact 45° when unclamped).
+            const equalU = (remX * remX - remY * remY) / (2 * remX);
+            const minLead = Math.min(18, remX * .45);
+            const diagX = Math.min(remX - minLead, Math.max(6, equalU));
+            kx = sx + dirX * diagX;
+            ky = ey;
+          }
+        } else {
+          const dirY = cardSide === "below" ? 1 : -1;
+          ex = cardX + cardSize.width / 2;
+          ey = cardSide === "below" ? cardY : cardY + cardSize.height;
+          const dxTotal = ex - x;
+          const dirX = dxTotal <= 0 ? -1 : 1;
+          cardElbowDir = dirX;
+          const spanY = (ey - y) * dirY;
+
+          if (spanY <= 16) {
+            sx = x; sy = y; kx = ex; ky = ey;
+          } else if (Math.abs(dxTotal) < 12) {
+            const rEff = Math.min(rStart, Math.max(8, spanY - 12));
+            sx = x;
+            sy = y + dirY * rEff;
+            kx = ex;
+            ky = sy + dirY * ((ey - sy) * dirY * .5);
+          } else {
+            const rEff = Math.min(rStart, Math.max(8, (spanY - 18) / invSqrt2), Math.abs(dxTotal) / invSqrt2);
+            sx = x + dirX * rEff * invSqrt2;
+            sy = y + dirY * rEff * invSqrt2;
+            const remY = Math.max(1, (ey - sy) * dirY);
+            const remX = Math.abs(ex - sx);
+            const equalU = (remY * remY - remX * remX) / (2 * remY);
+            const minLead = Math.min(18, remY * .45);
+            const diagY = Math.min(remY - minLead, Math.max(6, equalU));
+            kx = ex;
+            ky = sy + dirY * diagY;
+          }
+        }
+
+        const pathD = "M" + sx.toFixed(2) + " " + sy.toFixed(2) +
+          "L" + kx.toFixed(2) + " " + ky.toFixed(2) +
+          "L" + ex.toFixed(2) + " " + ey.toFixed(2);
+        leaderGlow.setAttribute("d", pathD);
+        leaderLine.setAttribute("d", pathD);
+        leaderStart.setAttribute("cx", sx.toFixed(2));
+        leaderStart.setAttribute("cy", sy.toFixed(2));
+        leaderEndHalo.setAttribute("cx", ex.toFixed(2));
+        leaderEndHalo.setAttribute("cy", ey.toFixed(2));
+        leaderEnd.setAttribute("cx", ex.toFixed(2));
+        leaderEnd.setAttribute("cy", ey.toFixed(2));
       }
 
       function measureCard() {
@@ -2653,6 +3186,7 @@ precision mediump float;
         selected?.button.setAttribute("aria-expanded", "false");
         selected = entry;
         cardSide = null;
+        cardElbowDir = 0;
         touchSelection = event.pointerType === "touch" || matchMedia("(hover: none)").matches;
 
         const { exam } = entry;
@@ -2666,6 +3200,13 @@ precision mediump float;
         card.style.setProperty("--planet-ink", ink);
         card.style.setProperty("--portrait-glow-rgb", exam.portraitGlow);
         planetFrame.style.setProperty("--planet-scale", String(exam.planetScale ?? 1.02));
+        planetSpinner.style.animationDirection = entry.spinDirection;
+        planetSpinner.style.animationDuration = entry.spinDuration + "s";
+        if (starPortraitReticle) {
+          starPortraitReticle.style.animationDirection = entry.spinDirection;
+          starPortraitReticle.style.animationDuration = entry.spinDuration + "s";
+        }
+        if (planetGlint) planetGlint.style.animationDirection = entry.spinDirection;
         leader.style.setProperty("--planet-ink", ink);
 
         clearTimeout(switchTimer);
@@ -2673,17 +3214,19 @@ precision mediump float;
           planetFrame.classList.add("is-switching");
           switchTimer = setTimeout(() => {
             planetImg.src = exam.planetSrc;
+            planetFrame.dataset.star = exam.star;
             planetFrame.classList.remove("is-switching");
           }, 110);
         } else {
           planetFrame.classList.remove("is-switching");
           planetImg.src = exam.planetSrc;
+          planetFrame.dataset.star = exam.star;
         }
 
         // Keep the card directly after its trigger in the keyboard order.
         entry.button.after(card);
         card.hidden = false;
-        leader.hidden = false;
+        leader.removeAttribute("hidden");
         measureCard();
         if (event.detail === 0) destLink.focus({ preventScroll: true });
       }
@@ -2697,7 +3240,7 @@ precision mediump float;
         planetFrame.classList.remove("is-switching");
         if (hovered === card) hovered = null;
         card.hidden = true;
-        leader.hidden = true;
+        leader.setAttribute("hidden", "");
         if (restoreFocus) button.focus({ preventScroll: true });
       }
 
@@ -2801,15 +3344,38 @@ precision mediump float;
         const elapsed = lastFrame === null ? 0 : Math.min((now - lastFrame) / 1000, .15);
         lastFrame = now;
         if (elapsed > 0) {
+          const heldOrbits = new Set();
+          if (hovered === card) {
+            if (selected) heldOrbits.add(selected.orbit);
+          } else if (hovered) {
+            const hoveredEntry = satelliteByButton.get(hovered);
+            if (hoveredEntry) heldOrbits.add(hoveredEntry.orbit);
+          }
           const focus = document.activeElement;
-          const keyboardHold = plot.contains(focus) && focus.matches(":focus-visible");
-          const orbitMoving = !hovered && !keyboardHold && !touchSelection;
+          if (focus && plot.contains(focus) && focus.matches(":focus-visible")) {
+            if (card.contains(focus)) {
+              if (selected) heldOrbits.add(selected.orbit);
+            } else {
+              const focusedEntry = satelliteByButton.get(focus);
+              if (focusedEntry) heldOrbits.add(focusedEntry.orbit);
+            }
+          }
+          if (touchSelection && selected) heldOrbits.add(selected.orbit);
+
           motionTime += elapsed;
+          starTime += elapsed * starSpeed;
           const ease = 1 - Math.exp(-elapsed * 3.8);
           parallaxX += (targetParallaxX - parallaxX) * ease;
           parallaxY += (targetParallaxY - parallaxY) * ease;
-          if (orbitMoving) orbitTime += elapsed;
-          render(orbitMoving);
+
+          const movingOrbits = new Set();
+          for (const orbit of examTracks) {
+            if (!heldOrbits.has(orbit)) {
+              orbit.time += elapsed * starSpeed;
+              movingOrbits.add(orbit);
+            }
+          }
+          render(movingOrbits, Boolean(selected && movingOrbits.has(selected.orbit)));
         }
         frame = requestAnimationFrame(animate);
       }
@@ -2861,6 +3427,9 @@ precision mediump float;
         setMarkerMode(mode) {
           plot.dataset.markerMode = mode;
           if (selected) positionCard();
+        },
+        setStarSpeed(next) {
+          starSpeed = Math.min(4, Math.max(.2, next));
         }
       };
     }
@@ -2869,9 +3438,15 @@ precision mediump float;
     const themeSwitch = document.getElementById("themeSwitch");
     const markerSwitch = document.getElementById("markerSwitch");
     const labelSwitch = document.getElementById("labelSwitch");
+    const speedSwitch = document.getElementById("speedSwitch");
+    const speedPanel = document.getElementById("speedPanel");
+    const speedSlider = document.getElementById("speedSlider");
+    const speedValue = document.getElementById("speedValue");
+    const speedPresets = [...speedPanel.querySelectorAll(".speed-preset")];
     const plotEl = document.getElementById("plot");
     const markerModeKey = "examtrainer.markerMode";
     const labelModeKey = "examtrainer.showLabels";
+    const starSpeedKey = "examtrainer.starSpeed";
 
     function readStoredMarkerMode() {
       try {
@@ -2908,6 +3483,77 @@ precision mediump float;
       labelSwitch.setAttribute("aria-label", label);
       labelSwitch.title = label;
     }
+
+    function readStoredStarSpeed() {
+      try {
+        const saved = parseFloat(localStorage.getItem(starSpeedKey));
+        if (Number.isFinite(saved) && saved >= .2 && saved <= 4) return Math.round(saved * 10) / 10;
+      } catch { /* Session-only preference. */ }
+      return 1;
+    }
+
+    function applyStarSpeed(raw) {
+      const min = parseFloat(speedSlider.min) || .2;
+      const max = parseFloat(speedSlider.max) || 4;
+      const val = Math.round(Math.min(max, Math.max(min, Number(raw) || 1)) * 10) / 10;
+      plotApi.setStarSpeed(val);
+      speedSlider.value = String(val);
+      const ratio = (val - min) / (max - min);
+      speedSlider.style.setProperty("--speed-p", ratio.toFixed(6));
+      speedValue.textContent = val.toFixed(1) + "x";
+      for (const btn of speedPresets) {
+        const preset = parseFloat(btn.dataset.speed);
+        const match = Math.abs(preset - val) < .05;
+        btn.setAttribute("aria-current", match ? "true" : "false");
+      }
+    }
+
+    function setSpeedPanelOpen(open) {
+      speedPanel.hidden = !open;
+      speedSwitch.setAttribute("aria-expanded", String(open));
+    }
+
+    {
+      const min = parseFloat(speedSlider.min) || .2;
+      const max = parseFloat(speedSlider.max) || 4;
+      for (const btn of speedPresets) {
+        const ratio = (parseFloat(btn.dataset.speed) - min) / (max - min);
+        btn.style.setProperty("--p", ratio.toFixed(6));
+      }
+    }
+
+    speedSwitch.hidden = false;
+    applyStarSpeed(readStoredStarSpeed());
+    speedSwitch.addEventListener("click", event => {
+      event.stopPropagation();
+      setSpeedPanelOpen(speedPanel.hidden);
+    });
+    speedSlider.addEventListener("input", () => {
+      const val = parseFloat(speedSlider.value);
+      applyStarSpeed(val);
+      try { localStorage.setItem(starSpeedKey, String(val)); } catch { /* Session-only preference. */ }
+    });
+    speedValue.addEventListener("click", () => {
+      applyStarSpeed(1);
+      try { localStorage.setItem(starSpeedKey, "1"); } catch { /* Session-only preference. */ }
+    });
+    for (const btn of speedPresets) {
+      btn.addEventListener("click", () => {
+        const val = parseFloat(btn.dataset.speed);
+        applyStarSpeed(val);
+        try { localStorage.setItem(starSpeedKey, String(val)); } catch { /* Session-only preference. */ }
+      });
+    }
+    document.addEventListener("click", event => {
+      if (!speedPanel.hidden && !event.target.closest("#speedPanel, #speedSwitch")) setSpeedPanelOpen(false);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !speedPanel.hidden) {
+        event.preventDefault();
+        setSpeedPanelOpen(false);
+        speedSwitch.focus({ preventScroll: true });
+      }
+    });
 
     markerSwitch.hidden = false;
     applyMarkerMode(readStoredMarkerMode());
@@ -2949,11 +3595,13 @@ precision mediump float;
       if (event.key === themeKey) syncSharedTheme(event.newValue);
       if (event.key === markerModeKey) applyMarkerMode(event.newValue);
       if (event.key === labelModeKey) applyShowLabels(event.newValue !== "false");
+      if (event.key === starSpeedKey) applyStarSpeed(event.newValue);
     });
     window.addEventListener("pageshow", () => {
       syncSharedTheme(readStoredTheme());
       applyMarkerMode(readStoredMarkerMode());
       applyShowLabels(readStoredShowLabels());
+      applyStarSpeed(readStoredStarSpeed());
     });
   </script>
 </body>
